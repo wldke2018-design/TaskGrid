@@ -16,7 +16,8 @@ router.get("/", requireAuth, async (req, res, next) => {
       orderBy: { createdAt: "desc" },
       take: 50
     });
-    res.json({ balances: user, transactions, rates: getCurrencyRates() });
+    const rates = await getCurrencyRates();
+    res.json({ balances: user, transactions, rates });
   } catch (err) {
     next(err);
   }

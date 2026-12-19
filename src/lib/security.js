@@ -43,16 +43,46 @@ export function seededShuffle(list, seedString) {
   return arr;
 }
 
-export function getCurrencyRates() {
-  return {
-    USD: 1,
-    KES: Number(process.env.USD_TO_KES || 130.35),
-    EUR: Number(process.env.USD_TO_EUR || 0.92),
-    GBP: Number(process.env.USD_TO_GBP || 0.79),
-    NGN: Number(process.env.USD_TO_NGN || 1580.0),
-    ZAR: Number(process.env.USD_TO_ZAR || 18.2),
-    INR: Number(process.env.USD_TO_INR || 84.5),
-    UGX: Number(process.env.USD_TO_UGX || 3690.0),
-    TZS: Number(process.env.USD_TO_TZS || 2650.0)
-  };
+const FALLBACK_RATES = {
+  USD: 1,
+  KES: 130.35,
+  EUR: 0.92,
+  GBP: 0.79,
+  NGN: 1580.0,
+  ZAR: 18.2,
+  INR: 84.5,
+  UGX: 3690.0,
+  TZS: 2650.0
+};
+
+let cachedRates = null;
+let cacheExpiresAt = 0;
+
+export async function getCurrencyRates() {
+  if (cachedRates && Date.now() < cacheExpiresAt) {
+    return cachedRates;
+  }
+  try {
+    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    if (!res.ok) throw new Error("Rate fetch failed");
+    const data = await res.json();
+    if (data?.rates) {
+      cachedRates = {
+        USD: 1,
+        KES: data.rates.KES ?? FALLBACK_RATES.KES,
+        EUR: data.rates.EUR ?? FALLBACK_RATES.EUR,
+        GBP: data.rates.GBP ?? FALLBACK_RATES.GBP,
+        NGN: data.rates.NGN ?? FALLBACK_RATES.NGN,
+        ZAR: data.rates.ZAR ?? FALLBACK_RATES.ZAR,
+        INR: data.rates.INR ?? FALLBACK_RATES.INR,
+        UGX: data.rates.UGX ?? FALLBACK_RATES.UGX,
+        TZS: data.rates.TZS ?? FALLBACK_RATES.TZS
+      };
+      cacheExpiresAt = Date.now() + 60 * 60 * 1000; // 1 hour cache
+      return cachedRates;
+    }
+  } catch {
+    // Fall back to defaults if offline or rate API unavailable
+  }
+  return cachedRates || FALLBACK_RATES;
 }
