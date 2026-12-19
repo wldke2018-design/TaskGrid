@@ -9,6 +9,7 @@ import authRoutes from "./routes/auth.js";
 import taskRoutes from "./routes/tasks.js";
 import walletRoutes from "./routes/wallet.js";
 import requesterRoutes from "./routes/requester.js";
+import adminRoutes from "./routes/admin.js";
 
 const app = express();
 const PORT = Number(process.env.PORT || 4000);
@@ -23,6 +24,7 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api/tasks", taskRoutes);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/requester", requesterRoutes);
+app.use("/api/admin", adminRoutes);
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", time: new Date().toISOString() }));
 

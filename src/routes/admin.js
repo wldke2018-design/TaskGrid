@@ -1,0 +1,143 @@
+import { Router } from "express";
+import { z } from "zod";
+import { prisma } from "../lib/prisma.js";
+import { requireAuth, requireAdmin } from "../lib/security.js";
+
+const router = Router();
+
+router.use(requireAuth, requireAdmin);
+
+router.get("/overview", async (_req, res, next) => {
+  try {
+    const [usersCount, tasksCount, pendingQaCount, disputedCount, auditLogs] = await Promise.all([
+      prisma.user.count(),
+      prisma.task.count(),
+      prisma.submission.count({ where: { status: "PENDING_QA" } }),
+      prisma.transaction.count({ where: { status: "DISPUTED" } }),
+      prisma.auditLog.findMany({
+        orderBy: { createdAt: "desc" },
+        take: 25,
+        include: { user: { select: { name: true, email: true } } }
+      })
+    ]);
+
+    res.json({
+      stats: { usersCount, tasksCount, pendingQaCount, disputedCount },
+      auditLogs
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/submissions", async (_req, res, next) => {
+  try {
+    const submissions = await prisma.submission.findMany({
+      where: { status: { in: ["PENDING_QA", "DISPUTED"] } },
+      orderBy: { createdAt: "asc" },
+      take: 50,
+      include: {
+        user: { select: { id: true, name: true, email: true } },
+        task: { select: { id: true, title: true, category: true } }
+      }
+    });
+    res.json({ submissions });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.post("/submissions/:id/review", async (req, res, next) => {
+  try {
+    const { decision } = z.object({
+      decision: z.enum(["APPROVED", "REJECTED"])
+    }).parse(req.body);
+
+    const updated = await prisma.$transaction(async (tx) => {
+      const sub = await tx.submission.findUnique({ where: { id: req.params.id } });
+      if (!sub || sub.status !== "PENDING_QA") {
+        throw Object.assign(new Error("Submission not found or already reviewed"), { status: 400 });
+      }
+
+      const reviewed = await tx.submission.update({
+        where: { id: sub.id },
+        data: { status: decision, reviewedAt: new Date() }
+      });
+
+      if (decision === "APPROVED") {
+        await tx.user.update({
+          where: { id: sub.userId },
+          data: {
+            pendingQaBalance: { decrement: sub.payoutUsd },
+            approvedBalance: { increment: sub.payoutUsd }
+          }
+        });
+      } else {
+        await tx.user.update({
+          where: { id: sub.userId },
+          data: { pendingQaBalance: { decrement: sub.payoutUsd } }
+        });
+      }
+
+      const ref = `TSK-${sub.id.slice(-8).toUpperCase()}`;
+      await tx.transaction.updateMany({
+        where: { reference: ref },
+        data: { status: decision === "APPROVED" ? "COMPLETED" : "FAILED" }
+      });
+
+      await tx.auditLog.create({
+        data: {
+          userId: req.user.id,
+          action: `QA_${decision}`,
+          details: `Submission ${sub.id} (${ref}) $${sub.payoutUsd}`
+        }
+      });
+
+      return reviewed;
+    });
+
+    res.json({ submission: updated });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get("/users", async (_req, res, next) => {
+  try {
+    const users = await prisma.user.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 100,
+      select: {
+        id: true, name: true, email: true, role: true,
+        rankTier: true, xp: true, accuracyPct: true,
+        approvedBalance: true, pendingQaBalance: true, createdAt: true
+      }
+    });
+    res.json({ users });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.patch("/users/:id/role", async (req, res, next) => {
+  try {
+    const { role } = z.object({ role: z.enum(["WORKER", "REQUESTER", "ADMIN"]) }).parse(req.body);
+    const user = await prisma.user.update({
+      where: { id: req.params.id },
+      data: { role },
+      select: { id: true, name: true, email: true, role: true }
+    });
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        action: "ROLE_UPDATED",
+        details: `Set ${user.email} role to ${role}`
+      }
+    });
+    res.json({ user });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;

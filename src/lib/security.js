@@ -29,6 +29,13 @@ export function requireAuth(req, res, next) {
   }
 }
 
+export function requireAdmin(req, res, next) {
+  if (req.user?.role !== "ADMIN") {
+    return res.status(403).json({ error: "Admin access required" });
+  }
+  next();
+}
+
 export function seededShuffle(list, seedString) {
   let seed = 0;
   for (let i = 0; i < seedString.length; i++) {

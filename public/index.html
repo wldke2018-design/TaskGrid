@@ -156,6 +156,7 @@
     <button class="nav-tab active" data-tab="feed">Task Feed</button>
     <button class="nav-tab" data-tab="wallet">Wallet & Payouts</button>
     <button class="nav-tab" data-tab="requester">Requester Studio</button>
+    <button class="nav-tab hidden" id="adminNavTab" data-tab="admin">Admin</button>
   </nav>
   <div class="user-pill">
     <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
@@ -371,6 +372,56 @@
       <div id="batchesList" style="color:var(--muted);">Loading batches...</div>
     </div>
   </section>
+
+  <!-- ADMIN TAB -->
+  <section id="tab-admin" class="hidden">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Total Users</div>
+        <div class="stat-value" id="admUsers">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Tasks</div>
+        <div class="stat-value" id="admTasks">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Pending QA</div>
+        <div class="stat-value" id="admPendingQa" style="color:var(--warning);">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Disputes</div>
+        <div class="stat-value" id="admDisputes" style="color:var(--danger);">0</div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">QA Review Queue</h3>
+      <div id="admSubmissionsList" style="color:var(--muted);">Loading submissions...</div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Users & Roles</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Role</th>
+              <th>Approved</th>
+              <th>Pending QA</th>
+            </tr>
+          </thead>
+          <tbody id="admUsersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3 style="margin-bottom:12px;">Recent Audit Logs</h3>
+      <div id="admAuditLogs" style="font-size:0.85rem;color:var(--muted);"></div>
+    </div>
+  </section>
 </main>
 
 <!-- TASK WORKSPACE MODAL -->
@@ -448,6 +499,7 @@
     $("statXp").textContent = `${state.user.xp} XP • ${state.user.accuracyPct}%`;
     $("walletApproved").textContent = fmtMoney(state.user.approvedBalance);
     $("walletPending").textContent = fmtMoney(state.user.pendingQaBalance);
+    $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN");
   }
 
   async function loadTasks() {
@@ -665,11 +717,83 @@
       document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const tab = btn.dataset.tab;
-      ["feed", "wallet", "requester"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== tab));
+      ["feed", "wallet", "requester", "admin"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== tab));
       if (tab === "wallet") loadWallet();
       if (tab === "requester") loadBatches();
+      if (tab === "admin") loadAdmin();
     };
   });
+
+  async function loadAdmin() {
+    try {
+      const [overview, subs, usersData] = await Promise.all([
+        api("/api/admin/overview"),
+        api("/api/admin/submissions"),
+        api("/api/admin/users")
+      ]);
+      $("admUsers").textContent = overview.stats.usersCount;
+      $("admTasks").textContent = overview.stats.tasksCount;
+      $("admPendingQa").textContent = overview.stats.pendingQaCount;
+      $("admDisputes").textContent = overview.stats.disputedCount;
+
+      $("admSubmissionsList").innerHTML = subs.submissions.length
+        ? subs.submissions.map((s) => `
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
+            <div>
+              <strong>${s.task.title}</strong>
+              <div style="font-size:0.8rem;color:var(--muted);">${s.user.name} (${s.user.email}) • ${fmtMoney(s.payoutUsd)} • ${s.wordCount} words</div>
+              <div style="font-size:0.82rem;margin-top:4px;color:var(--text);">${(s.payloadJson?.responseText || "").slice(0, 140)}</div>
+            </div>
+            <div style="display:flex;gap:8px;flex-shrink:0;">
+              <button class="btn-success" style="padding:6px 10px;font-size:0.8rem;" onclick="reviewSub('${s.id}','APPROVED')">Approve</button>
+              <button class="btn-danger" style="padding:6px 10px;font-size:0.8rem;" onclick="reviewSub('${s.id}','REJECTED')">Reject</button>
+            </div>
+          </div>
+        `).join("")
+        : "No pending submissions.";
+
+      $("admUsersBody").innerHTML = usersData.users.map((u) => `
+        <tr>
+          <td>${u.name}</td>
+          <td>${u.email}</td>
+          <td>
+            <select onchange="changeUserRole('${u.id}', this.value)" style="width:auto;padding:4px 8px;font-size:0.8rem;">
+              <option value="WORKER" ${u.role === "WORKER" ? "selected" : ""}>WORKER</option>
+              <option value="REQUESTER" ${u.role === "REQUESTER" ? "selected" : ""}>REQUESTER</option>
+              <option value="ADMIN" ${u.role === "ADMIN" ? "selected" : ""}>ADMIN</option>
+            </select>
+          </td>
+          <td>${fmtMoney(u.approvedBalance)}</td>
+          <td>${fmtMoney(u.pendingQaBalance)}</td>
+        </tr>
+      `).join("");
+
+      $("admAuditLogs").innerHTML = overview.auditLogs.length
+        ? overview.auditLogs.map((l) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${l.action}</strong> — ${l.user?.email || ""} • ${l.details || ""} <span style="float:right;">${new Date(l.createdAt).toLocaleString()}</span></div>`).join("")
+        : "No audit logs yet.";
+    } catch (err) {
+      showToast(err.message);
+    }
+  }
+
+  window.reviewSub = async (id, decision) => {
+    try {
+      await api(`/api/admin/submissions/${id}/review`, { method: "POST", body: JSON.stringify({ decision }) });
+      showToast(`Submission ${decision.toLowerCase()}`);
+      loadAdmin();
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
+
+  window.changeUserRole = async (id, role) => {
+    try {
+      await api(`/api/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
+      showToast(`Role updated to ${role}`);
+    } catch (err) {
+      showToast(err.message);
+    }
+  };
 
   // Auth
   $("authToggleLink").onclick = (e) => {
