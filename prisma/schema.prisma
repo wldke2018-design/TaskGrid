@@ -1,0 +1,131 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  WORKER
+  REQUESTER
+  ADMIN
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  EXPERT
+}
+
+enum SubmissionStatus {
+  PENDING_QA
+  APPROVED
+  DISPUTED
+  REJECTED
+}
+
+enum TransactionType {
+  TASK_EARNING
+  WITHDRAWAL
+  BONUS
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  DISPUTED
+  FAILED
+}
+
+model User {
+  id               String   @id @default(cuid())
+  name             String
+  email            String   @unique
+  passwordHash     String
+  pinHash          String?  // 4-digit withdrawal security PIN (hashed)
+  role             Role     @default(WORKER)
+  focusTags        String[] @default([])
+  rankTier         String   @default("Verified Specialist")
+  xp               Int      @default(420)
+  streakDays       Int      @default(1)
+  accuracyPct      Float    @default(97.5)
+  dailyGoalUsd     Float    @default(25.0)
+  approvedBalance  Float    @default(0.0)
+  pendingQaBalance Float    @default(0.0)
+  createdAt        DateTime @default(now())
+
+  submissions      Submission[]
+  transactions     Transaction[]
+  auditLogs        AuditLog[]
+  createdBatches   Task[]        @relation("RequesterTasks")
+}
+
+model Task {
+  id              String     @id @default(cuid())
+  category        String
+  title           String
+  rubric          String
+  difficulty      Difficulty
+  payUsd          Float
+  estMinutes      Int
+  totalSlots      Int
+  remainingSlots  Int
+  surgeBonusPct   Int        @default(0)
+  isGoldenCheck   Boolean    @default(false)
+  isPaused        Boolean    @default(false)
+  wordTargetMin   Int?
+  wordTargetMax   Int?
+  requesterId     String?
+  requester       User?      @relation("RequesterTasks", fields: [requesterId], references: [id])
+  createdAt       DateTime   @default(now())
+
+  submissions     Submission[]
+
+  @@unique([category, title])
+  @@index([category, difficulty])
+}
+
+model Submission {
+  id              String           @id @default(cuid())
+  userId          String
+  taskId          String
+  payloadJson     Json
+  durationSeconds Int
+  wordCount       Int              @default(0)
+  payoutUsd       Float
+  status          SubmissionStatus @default(PENDING_QA)
+  disputeNote     String?
+  createdAt       DateTime         @default(now())
+  reviewedAt      DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+}
+
+model Transaction {
+  id          String            @id @default(cuid())
+  userId      String
+  type        TransactionType
+  status      TransactionStatus
+  amountUsd   Float
+  feeUsd      Float             @default(0.0)
+  netUsd      Float
+  method      String?           // MPESA, PAYONEER, PAYPAL, USDT
+  destination String?
+  reference   String            @unique
+  note        String?
+  createdAt   DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  userId    String
+  action    String
+  details   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}

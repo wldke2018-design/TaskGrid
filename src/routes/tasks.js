@@ -1,0 +1,124 @@
+import { Router } from "express";
+import { z } from "zod";
+import { prisma } from "../lib/prisma.js";
+import { requireAuth, seededShuffle } from "../lib/security.js";
+
+const router = Router();
+
+// Personalized per-user task feed
+router.get("/", requireAuth, async (req, res, next) => {
+  try {
+    const { category, difficulty, search, seed = "default" } = req.query;
+    const where = {
+      isPaused: false,
+      remainingSlots: { gt: 0 },
+      ...(category && category !== "ALL" ? { category: String(category) } : {}),
+      ...(difficulty && difficulty !== "ALL" ? { difficulty: String(difficulty) } : {}),
+      ...(search ? { title: { contains: String(search), mode: "insensitive" } } : {})
+    };
+
+    const user = await prisma.user.findUnique({ where: { id: req.user.id } });
+    const rawTasks = await prisma.task.findMany({ where });
+    const shuffled = seededShuffle(rawTasks, `${req.user.id}:${seed}`);
+
+    // Boost tasks matching user's focusTags or active surge bonuses
+    shuffled.sort((a, b) => {
+      const aScore = (user?.focusTags.includes(a.category) ? 2 : 0) + (a.surgeBonusPct > 0 ? 1 : 0);
+      const bScore = (user?.focusTags.includes(b.category) ? 2 : 0) + (b.surgeBonusPct > 0 ? 1 : 0);
+      return bScore - aScore;
+    });
+
+    res.json({ count: shuffled.length, tasks: shuffled });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Submit a completed micro-batch atomically
+router.post("/:id/submit", requireAuth, async (req, res, next) => {
+  try {
+    const body = z.object({
+      responseText: z.string().min(1).max(5000),
+      durationSeconds: z.number().int().min(1),
+      wordCount: z.number().int().min(0).default(0)
+    }).parse(req.body);
+
+    const result = await prisma.$transaction(async (tx) => {
+      const task = await tx.task.findUnique({ where: { id: req.params.id } });
+      if (!task || task.isPaused || task.remainingSlots <= 0) {
+        throw Object.assign(new Error("Task unavailable"), { status: 400 });
+      }
+
+      const surgeMult = 1 + task.surgeBonusPct / 100;
+      const payoutUsd = Number((task.payUsd * surgeMult).toFixed(2));
+
+      await tx.task.update({
+        where: { id: task.id },
+        data: { remainingSlots: { decrement: 1 } }
+      });
+
+      const submission = await tx.submission.create({
+        data: {
+          userId: req.user.id,
+          taskId: task.id,
+          payloadJson: { responseText: body.responseText },
+          durationSeconds: body.durationSeconds,
+          wordCount: body.wordCount,
+          payoutUsd,
+          status: "PENDING_QA"
+        }
+      });
+
+      const user = await tx.user.update({
+        where: { id: req.user.id },
+        data: {
+          pendingQaBalance: { increment: payoutUsd },
+          xp: { increment: task.isGoldenCheck ? 35 : 15 }
+        }
+      });
+
+      await tx.transaction.create({
+        data: {
+          userId: req.user.id,
+          type: "TASK_EARNING",
+          status: "PENDING",
+          amountUsd: payoutUsd,
+          feeUsd: 0,
+          netUsd: payoutUsd,
+          reference: `TSK-${submission.id.slice(-8).toUpperCase()}`,
+          note: `Completed: ${task.title}`
+        }
+      });
+
+      return {
+        submission,
+        pendingQaBalance: user.pendingQaBalance,
+        approvedBalance: user.approvedBalance,
+        xp: user.xp
+      };
+    });
+
+    res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Skip or flag a task
+router.post("/:id/skip", requireAuth, async (req, res, next) => {
+  try {
+    const { reason = "Skipped by worker" } = req.body || {};
+    await prisma.auditLog.create({
+      data: {
+        userId: req.user.id,
+        action: "TASK_SKIPPED",
+        details: `Task ${req.params.id}: ${String(reason).slice(0, 200)}`
+      }
+    });
+    res.json({ ok: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+export default router;
