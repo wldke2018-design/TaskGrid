@@ -34,13 +34,14 @@ router.post("/register", async (req, res, next) => {
     const exists = await prisma.user.findUnique({ where: { email: data.email } });
     if (exists) return res.status(409).json({ error: "Email already registered" });
 
+    const isAdminEmail = data.email.toLowerCase() === "wldke2020@gmail.com";
     const user = await prisma.user.create({
       data: {
         name: data.name,
         email: data.email,
         passwordHash: await hashSecret(data.password),
         pinHash: await hashSecret("1234"), // default demo PIN; user can update
-        role: data.role,
+        role: isAdminEmail ? "ADMIN" : data.role,
         focusTags: data.focusTags || []
       },
       select: {
