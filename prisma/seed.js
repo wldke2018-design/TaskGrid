@@ -146,10 +146,11 @@ function buildTasks() {
   for (const cat of CATEGORIES) {
     const used = new Set();
     let i = 0;
-    while (used.size < 52) {
+    while (used.size < 150) {
       const verb = cat.verbs[i % cat.verbs.length];
       const topic = cat.topics[Math.floor(i / cat.verbs.length) % cat.topics.length];
-      const tierTag = i >= 38 ? " (Complex Edge Cases)" : i >= 22 ? " (Batch Audit)" : "";
+      const round = Math.floor(i / (cat.verbs.length * cat.topics.length));
+      const tierTag = round > 0 ? ` (Set #${round + 1})` : i >= 38 ? " (Complex Edge Cases)" : i >= 22 ? " (Batch Audit)" : "";
       const title = `${verb} ${topic}${tierTag}`;
       i++;
       if (used.has(title)) continue;
