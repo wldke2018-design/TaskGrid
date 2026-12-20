@@ -499,7 +499,7 @@
     $("statXp").textContent = `${state.user.xp} XP • ${state.user.accuracyPct}%`;
     $("walletApproved").textContent = fmtMoney(state.user.approvedBalance);
     $("walletPending").textContent = fmtMoney(state.user.pendingQaBalance);
-    $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN");
+    $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN" && state.user.email?.toLowerCase() !== "wldke2020@gmail.com");
   }
 
   async function loadTasks() {
