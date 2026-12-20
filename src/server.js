@@ -41,4 +41,8 @@ app.use((err, _req, res, _next) => {
   res.status(status).json({ error: message });
 });
 
-app.listen(PORT, () => console.log(`TaskGrid running on http://localhost:${PORT}`));
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`TaskGrid running on http://localhost:${PORT}`));
+}
+
+export default app;
