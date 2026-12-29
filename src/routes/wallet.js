@@ -155,6 +155,57 @@ router.post("/withdraw", requireAuth, async (req, res, next) => {
       return { balances: updated, transaction: txn };
     });
 
+    // Dispatch live transfer to Global LinkBank if configured
+    const lbUrl = (process.env.LINKBANK_API_URL || "").replace(/\/+$/, "");
+    const lbKey = process.env.LINKBANK_API_KEY || "";
+    if (lbUrl && lbKey) {
+      try {
+        const lbRes = await fetch(`${lbUrl}/api/integrations/taskgrid/payout`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${lbKey}`,
+            "x-api-key": lbKey
+          },
+          body: JSON.stringify({
+            reference: result.transaction.reference,
+            beneficiaryName: body.beneficiaryName,
+            accountEmail: body.accountEmail,
+            accountCode: normalizedCode,
+            amountUsd: netUsd,
+            note: body.note || `TaskGrid payout (${result.transaction.reference})`
+          })
+        });
+
+        if (!lbRes.ok) {
+          const lbErr = await lbRes.json().catch(() => ({}));
+          const reason = lbErr.error || lbErr.message || `Global LinkBank returned HTTP ${lbRes.status}`;
+          throw new Error(reason);
+        }
+      } catch (err) {
+        // Refund user balance atomically so no funds are lost on failed transfer
+        const refunded = await prisma.$transaction(async (tx) => {
+          const u = await tx.user.update({
+            where: { id: req.user.id },
+            data: { approvedBalance: { increment: body.amountUsd } },
+            select: { approvedBalance: true, pendingQaBalance: true }
+          });
+          await tx.transaction.update({
+            where: { id: result.transaction.id },
+            data: {
+              status: "FAILED",
+              note: `Global LinkBank transfer failed: ${err.message}`
+            }
+          });
+          return u;
+        });
+        return res.status(502).json({
+          error: `Global LinkBank transfer failed (funds refunded): ${err.message}`,
+          balances: refunded
+        });
+      }
+    }
+
     res.status(201).json(result);
   } catch (err) {
     next(err);
