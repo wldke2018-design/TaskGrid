@@ -40,6 +40,9 @@ router.get("/telemetry", requireAuth, async (req, res, next) => {
 
 router.post("/batches", requireAuth, async (req, res, next) => {
   try {
+    if (!["REQUESTER", "ADMIN"].includes(req.user.role)) {
+      return res.status(403).json({ error: "Requester or Admin role required" });
+    }
     const data = z.object({
       category: z.string().min(2),
       title: z.string().min(4).max(120),
@@ -69,6 +72,9 @@ router.patch("/batches/:id/toggle", requireAuth, async (req, res, next) => {
   try {
     const existing = await prisma.task.findUnique({ where: { id: req.params.id } });
     if (!existing) return res.status(404).json({ error: "Batch not found" });
+    if (req.user.role !== "ADMIN" && existing.requesterId !== req.user.id) {
+      return res.status(403).json({ error: "You can only modify your own batches" });
+    }
     const updated = await prisma.task.update({
       where: { id: existing.id },
       data: { isPaused: !existing.isPaused }

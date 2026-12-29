@@ -27,13 +27,26 @@ function getMinWordsForTask(task) {
   return 10;
 }
 
+function jaccardSimilarity(textA, textB) {
+  const a = new Set(String(textA || "").toLowerCase().split(/\s+/).filter(Boolean));
+  const b = new Set(String(textB || "").toLowerCase().split(/\s+/).filter(Boolean));
+  if (a.size === 0 || b.size === 0) return 0;
+  let intersection = 0;
+  for (const w of a) {
+    if (b.has(w)) intersection++;
+  }
+  const union = a.size + b.size - intersection;
+  return union === 0 ? 0 : intersection / union;
+}
+
 /**
  * Grade a task submission from 0 to 100.
  * @param {object} task - Prisma Task record
  * @param {{ responseText: string, durationSeconds: number, wordCount: number }} submission
+ * @param {{ recentTexts?: string[] }} options
  * @returns {{ scorePct: number, passed: boolean, feedback: string[], breakdown: object }}
  */
-export function gradeSubmission(task, { responseText, durationSeconds, wordCount }) {
+export function gradeSubmission(task, { responseText, durationSeconds, wordCount }, options = {}) {
   const text = String(responseText || "").trim();
   const words = text ? text.split(/\s+/).filter(Boolean) : [];
   const actualWordCount = Math.max(wordCount || 0, words.length);
@@ -79,6 +92,11 @@ export function gradeSubmission(task, { responseText, durationSeconds, wordCount
   if (/(.)\1{5,}/.test(text)) {
     qualityScore = Math.max(0, qualityScore - 10);
     feedback.push("Repeated character spam detected.");
+  }
+  const recentTexts = Array.isArray(options.recentTexts) ? options.recentTexts : [];
+  if (words.length >= 6 && recentTexts.some((prev) => jaccardSimilarity(text, prev) >= 0.8)) {
+    qualityScore = 0;
+    feedback.push("Response is too similar to a previous submission (possible copy-paste).");
   }
 
   // 4. Topic & rubric relevance (20 pts)

@@ -23,9 +23,12 @@ router.get("/", requireAuth, async (req, res, next) => {
   }
 });
 
-// Fast-track QA approval for testing/demo
+// Fast-track QA approval (restricted to ADMIN or non-production testing)
 router.post("/approve-pending", requireAuth, async (req, res, next) => {
   try {
+    if (process.env.NODE_ENV === "production" && req.user.role !== "ADMIN") {
+      return res.status(403).json({ error: "Self-approval is disabled. Admin QA review is required." });
+    }
     const out = await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id: req.user.id } });
       if (!user || user.pendingQaBalance <= 0) {
@@ -84,32 +87,44 @@ router.post("/dispute", requireAuth, async (req, res, next) => {
   }
 });
 
-// PIN-protected withdrawal (M-Pesa, Payoneer, PayPal, USDT)
+// PIN-protected withdrawal — EXCLUSIVELY via Global LinkBank
 router.post("/withdraw", requireAuth, async (req, res, next) => {
   try {
     const body = z.object({
       amountUsd: z.number().positive().min(1),
-      method: z.enum(["MPESA", "PAYONEER", "PAYPAL", "USDT"]),
-      destination: z.string().min(4),
-      pin: z.string().regex(/^\d{4}$/)
+      method: z.literal("GLOBAL_LINKBANK").default("GLOBAL_LINKBANK"),
+      beneficiaryName: z.string().trim().min(2, "Beneficiary name is required").max(80),
+      accountEmail: z.string().trim().email("Valid Global LinkBank registered email is required"),
+      accountCode: z.string().trim().regex(/^GLB-[A-Z0-9]{6}$/i, "Unique account code must match GLB-XXXXXX"),
+      note: z.string().trim().max(120).optional(),
+      pin: z.string().regex(/^\d{4}$/, "4-digit security PIN is required")
     }).parse(req.body);
 
-    const feeRate = body.method === "MPESA" ? 0.015 : body.method === "USDT" ? 0.01 : 0.025;
-    const feeUsd = Number((body.amountUsd * feeRate).toFixed(2));
-    const netUsd = Number((body.amountUsd - feeUsd).toFixed(2));
+    const normalizedCode = body.accountCode.toUpperCase();
+    const destination = `${body.beneficiaryName} | ${body.accountEmail} | ${normalizedCode}`;
+    const feeUsd = 0; // Zero-fee instant Global LinkBank transfer
+    const netUsd = Number(body.amountUsd.toFixed(2));
 
     const result = await prisma.$transaction(async (tx) => {
       const user = await tx.user.findUnique({ where: { id: req.user.id } });
-      if (!user?.pinHash || !(await verifySecret(body.pin, user.pinHash))) {
+      if (!user?.pinHash) {
+        throw Object.assign(new Error("Please set your 4-digit withdrawal security PIN in Settings first"), { status: 400 });
+      }
+      if (!(await verifySecret(body.pin, user.pinHash))) {
         throw Object.assign(new Error("Invalid 4-digit security PIN"), { status: 403 });
       }
-      if (user.approvedBalance < body.amountUsd) {
+
+      // Atomic balance guard to prevent double-spending on concurrent requests
+      const debited = await tx.user.updateMany({
+        where: { id: req.user.id, approvedBalance: { gte: body.amountUsd } },
+        data: { approvedBalance: { decrement: body.amountUsd } }
+      });
+      if (debited.count === 0) {
         throw Object.assign(new Error("Insufficient approved balance"), { status: 400 });
       }
 
-      const updated = await tx.user.update({
+      const updated = await tx.user.findUnique({
         where: { id: req.user.id },
-        data: { approvedBalance: { decrement: body.amountUsd } },
         select: { approvedBalance: true, pendingQaBalance: true }
       });
 
@@ -121,15 +136,19 @@ router.post("/withdraw", requireAuth, async (req, res, next) => {
           amountUsd: body.amountUsd,
           feeUsd,
           netUsd,
-          method: body.method,
-          destination: body.destination,
-          reference: `WD-${Date.now().toString().slice(-8)}`,
-          note: `Withdrawal via ${body.method}`
+          method: "GLOBAL_LINKBANK",
+          destination,
+          reference: `GLB-${Date.now().toString().slice(-8)}`,
+          note: body.note ? `Global LinkBank (${normalizedCode}): ${body.note}` : `Global LinkBank transfer to ${normalizedCode}`
         }
       });
 
       await tx.auditLog.create({
-        data: { userId: req.user.id, action: "WITHDRAWAL_REQUESTED", details: `$${netUsd} net via ${body.method}` }
+        data: {
+          userId: req.user.id,
+          action: "WITHDRAWAL_REQUESTED",
+          details: `$${netUsd} via GLOBAL_LINKBANK to ${body.accountEmail} (${normalizedCode})`
+        }
       });
 
       return { balances: updated, transaction: txn };

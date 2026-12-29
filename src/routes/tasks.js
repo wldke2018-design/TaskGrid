@@ -50,7 +50,30 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
         throw Object.assign(new Error("Task unavailable"), { status: 400 });
       }
 
-      const grade = gradeSubmission(task, body);
+      // Prevent duplicate active/approved submissions for the same task
+      const existingSub = await tx.submission.findFirst({
+        where: {
+          userId: req.user.id,
+          taskId: task.id,
+          status: { in: ["PENDING_QA", "APPROVED"] }
+        }
+      });
+      if (existingSub) {
+        throw Object.assign(new Error("You have already completed this task."), { status: 409 });
+      }
+
+      // Fetch recent submissions for cross-submission plagiarism detection
+      const recentSubs = await tx.submission.findMany({
+        where: { userId: req.user.id },
+        orderBy: { createdAt: "desc" },
+        take: 10,
+        select: { payloadJson: true }
+      });
+      const recentTexts = recentSubs
+        .map((s) => s.payloadJson?.responseText)
+        .filter((t) => typeof t === "string" && t.length > 0);
+
+      const grade = gradeSubmission(task, body, { recentTexts });
 
       if (!grade.passed) {
         const submission = await tx.submission.create({
@@ -71,6 +94,7 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
           scorePct: grade.scorePct,
           passed: false,
           feedback: grade.feedback,
+          breakdown: grade.breakdown,
           submission,
           pendingQaBalance: currentUser.pendingQaBalance,
           approvedBalance: currentUser.approvedBalance,
@@ -81,10 +105,14 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
       const surgeMult = 1 + task.surgeBonusPct / 100;
       const payoutUsd = Number((task.payUsd * surgeMult).toFixed(2));
 
-      await tx.task.update({
-        where: { id: task.id },
+      // Atomic slot decrement guard so remainingSlots never goes negative
+      const slotUpdate = await tx.task.updateMany({
+        where: { id: task.id, remainingSlots: { gt: 0 } },
         data: { remainingSlots: { decrement: 1 } }
       });
+      if (slotUpdate.count === 0) {
+        throw Object.assign(new Error("Task slots are full"), { status: 409 });
+      }
 
       const submission = await tx.submission.create({
         data: {

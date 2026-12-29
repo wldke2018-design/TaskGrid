@@ -1,8 +1,15 @@
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 
-const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || "dev-access-secret";
-const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || "dev-refresh-secret";
+const IS_PROD = process.env.NODE_ENV === "production";
+const ACCESS_SECRET = process.env.JWT_ACCESS_SECRET || (IS_PROD ? null : "dev-access-secret");
+const REFRESH_SECRET = process.env.JWT_REFRESH_SECRET || (IS_PROD ? null : "dev-refresh-secret");
+
+if (IS_PROD && (!ACCESS_SECRET || !REFRESH_SECRET)) {
+  throw new Error("JWT_ACCESS_SECRET and JWT_REFRESH_SECRET must be set in production");
+}
+
+export { ACCESS_SECRET, REFRESH_SECRET };
 
 export const hashSecret = (plain) => bcrypt.hash(plain, 12);
 export const verifySecret = (plain, hash) => bcrypt.compare(plain, hash);

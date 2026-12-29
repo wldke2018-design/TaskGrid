@@ -20,8 +20,13 @@ app.use(express.json({ limit: "2mb" }));
 app.use(cookieParser());
 
 const authLimiter = rateLimit({ windowMs: 60_000, max: 30 });
+const submitLimiter = rateLimit({ windowMs: 60_000, max: 20 });
+const withdrawLimiter = rateLimit({ windowMs: 60_000, max: 10 });
+
 app.use("/api/auth", authLimiter, authRoutes);
+app.use("/api/tasks/:id/submit", submitLimiter);
 app.use("/api/tasks", taskRoutes);
+app.use("/api/wallet/withdraw", withdrawLimiter);
 app.use("/api/wallet", walletRoutes);
 app.use("/api/requester", requesterRoutes);
 app.use("/api/admin", adminRoutes);

@@ -547,31 +547,39 @@ make
       </div>
 
       <div class="panel">
-        <h3 style="margin-bottom:14px;">Withdraw Funds (Default PIN: 1234)</h3>
+        <h3 style="margin-bottom:6px;">Withdraw via GLOBAL LINKBANK</h3>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">
+          Withdrawals are processed exclusively through <strong>Global LinkBank</strong> (zero-fee instant transfer).
+          Provide your Beneficiary Name, Registered Email, and Unique Account Address Code (<code>GLB-XXXXXX</code>).
+        </p>
         <form id="withdrawForm"
-          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label>Beneficiary Name</label>
+            <input type="text" id="wdBeneficiary" required minlength="2" placeholder="e.g. January" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Registered Account Email</label>
+            <input type="email" id="wdEmail" required placeholder="recipient@domain.com" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Unique Account Code</label>
+            <input type="text" id="wdCode" required pattern="GLB-[A-Za-z0-9]{6}" placeholder="GLB-XXXXXX"
+              style="text-transform:uppercase;" />
+          </div>
           <div class="form-group" style="margin:0;">
             <label>Amount (USD)</label>
-            <input type="number" step="0.01" min="1" id="wdAmount" required placeholder="10.00" />
+            <input type="number" step="0.01" min="1" id="wdAmount" required placeholder="50.00" />
           </div>
           <div class="form-group" style="margin:0;">
-            <label>Method</label>
-            <select id="wdMethod">
-              <option value="MPESA">M-Pesa (1.5% fee)</option>
-              <option value="USDT">USDT TRC20 (1.0% fee)</option>
-              <option value="PAYONEER">Payoneer (2.5% fee)</option>
-              <option value="PAYPAL">PayPal (2.5% fee)</option>
-            </select>
+            <label>Reference Note (Optional)</label>
+            <input type="text" id="wdNote" maxlength="120" placeholder="TaskGrid payout" />
           </div>
           <div class="form-group" style="margin:0;">
-            <label>Destination (Phone / Email / Wallet)</label>
-            <input type="text" id="wdDest" required placeholder="+254712345678" />
+            <label>4-Digit Security PIN</label>
+            <input type="password" maxlength="4" pattern="\d{4}" id="wdPin" required placeholder="••••" />
           </div>
-          <div class="form-group" style="margin:0;">
-            <label>4-Digit PIN</label>
-            <input type="password" maxlength="4" pattern="\d{4}" id="wdPin" required placeholder="1234" />
-          </div>
-          <button type="submit" class="btn-success">Withdraw Now</button>
+          <button type="submit" class="btn-success">Authorize &amp; Withdraw (0% Fee)</button>
         </form>
       </div>
 
@@ -883,11 +891,11 @@ make
         updateUserUI();
         if (res.returned) {
           const reasons = Array.isArray(res.feedback) ? res.feedback.join(" ") : "Below 80% threshold.";
-          alert(`Task returned (Grade: ${res.scorePct}% — below 80% required). No payout issued.\n\nFeedback: ${reasons}`);
+          showToast(`Returned (${res.scorePct}% < 80%): No payout. ${reasons}`, true);
           return;
         }
         closeModal();
-        alert(`Task submitted! Grade: ${res.scorePct}% (Passed >= 80%).`);
+        showToast(`Submitted! Auto-check grade: ${res.scorePct}% (Passed ≥ 80%).`);
         showToast("Task submitted! Payout added to Pending QA.");
         loadTasks();
       } catch (err) {
@@ -943,8 +951,11 @@ make
           method: "POST",
           body: JSON.stringify({
             amountUsd: Number($("wdAmount").value),
-            method: $("wdMethod").value,
-            destination: $("wdDest").value.trim(),
+            method: "GLOBAL_LINKBANK",
+            beneficiaryName: $("wdBeneficiary").value.trim(),
+            accountEmail: $("wdEmail").value.trim(),
+            accountCode: $("wdCode").value.trim().toUpperCase(),
+            note: $("wdNote").value.trim() || undefined,
             pin: $("wdPin").value.trim()
           })
         });

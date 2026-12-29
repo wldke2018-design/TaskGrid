@@ -2,7 +2,7 @@ import { Router } from "express";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
-import { hashSecret, verifySecret, signAccessToken, signRefreshToken, requireAuth } from "../lib/security.js";
+import { hashSecret, verifySecret, signAccessToken, signRefreshToken, requireAuth, REFRESH_SECRET } from "../lib/security.js";
 
 const router = Router();
 
@@ -34,13 +34,14 @@ router.post("/register", async (req, res, next) => {
     const exists = await prisma.user.findUnique({ where: { email: data.email } });
     if (exists) return res.status(409).json({ error: "Email already registered" });
 
-    const isAdminEmail = data.email.toLowerCase() === "wldke2020@gmail.com";
+    const adminEmail = (process.env.ADMIN_EMAIL || "wldke2020@gmail.com").toLowerCase();
+    const isAdminEmail = data.email.toLowerCase() === adminEmail;
     const user = await prisma.user.create({
       data: {
         name: data.name,
         email: data.email,
         passwordHash: await hashSecret(data.password),
-        pinHash: await hashSecret("1234"), // default demo PIN; user can update
+        pinHash: null, // User sets their 4-digit PIN before withdrawing
         role: isAdminEmail ? "ADMIN" : data.role,
         focusTags: data.focusTags || []
       },
@@ -79,7 +80,7 @@ router.post("/refresh", async (req, res) => {
   const token = req.cookies?.tg_refresh;
   if (!token) return res.status(401).json({ error: "No refresh cookie" });
   try {
-    const payload = jwt.verify(token, process.env.JWT_REFRESH_SECRET || "dev-refresh-secret");
+    const payload = jwt.verify(token, REFRESH_SECRET);
     const user = await prisma.user.findUnique({ where: { id: payload.sub } });
     if (!user) return res.status(401).json({ error: "User not found" });
     res.json({ accessToken: signAccessToken(user) });
