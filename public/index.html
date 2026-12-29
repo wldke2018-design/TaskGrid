@@ -787,10 +787,20 @@ make
       return `${symbols[state.currency] || "$"}${val}`;
     }
 
-    async function api(path, opts = {}) {
+    async function api(path, opts = {}, _retried = false) {
       const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
       if (state.token) headers.Authorization = `Bearer ${state.token}`;
       const res = await fetch(path, { ...opts, headers, credentials: "include" });
+      if (res.status === 401 && !_retried && path !== "/api/auth/refresh" && path !== "/api/auth/login") {
+        const refreshRes = await fetch("/api/auth/refresh", { method: "POST", credentials: "include" });
+        if (refreshRes.ok) {
+          const refreshData = await refreshRes.json().catch(() => ({}));
+          if (refreshData.accessToken) {
+            state.token = refreshData.accessToken;
+            return api(path, opts, true);
+          }
+        }
+      }
       const data = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(data.error || "Request failed");
       return data;
