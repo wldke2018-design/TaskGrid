@@ -19,7 +19,16 @@ router.get("/", requireAuth, async (req, res, next) => {
     };
 
     const user = await prisma.user.findUnique({ where: { id: req.user.id } });
-    const rawTasks = await prisma.task.findMany({ where });
+    const rawTasks = await prisma.task.findMany({
+      where,
+      select: {
+        id: true, category: true, title: true, rubric: true, difficulty: true,
+        payUsd: true, estMinutes: true, totalSlots: true, remainingSlots: true,
+        surgeBonusPct: true, isGoldenCheck: true, isPaused: true,
+        wordTargetMin: true, wordTargetMax: true, artifactJson: true,
+        createdAt: true
+      }
+    });
     const shuffled = seededShuffle(rawTasks, `${req.user.id}:${seed}`);
 
     // Boost tasks matching user's focusTags or active surge bonuses
@@ -40,6 +49,9 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
   try {
     const body = z.object({
       responseText: z.string().min(1).max(5000),
+      verdict: z.enum(["APPROVE", "CONDITIONAL", "REJECT"]).optional(),
+      evidenceQuote: z.string().max(1000).optional(),
+      rationale: z.string().max(2000).optional(),
       durationSeconds: z.number().int().min(1),
       wordCount: z.number().int().min(0).default(0)
     }).parse(req.body);

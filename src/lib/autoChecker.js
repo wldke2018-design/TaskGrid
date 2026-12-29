@@ -1,5 +1,5 @@
 /**
- * Automated submission quality checker.
+ * Automated submission quality checker (v2 — structured artifact & verifiable QA).
  * Evaluates a worker's submission against task requirements and returns a 0-100% score.
  * Submissions below PASS_THRESHOLD_PCT (80%) are returned without payout.
  */
@@ -39,90 +39,135 @@ function jaccardSimilarity(textA, textB) {
   return union === 0 ? 0 : intersection / union;
 }
 
+function artifactToSearchableText(artifactJson) {
+  if (!artifactJson) return "";
+  return JSON.stringify(artifactJson).toLowerCase().replace(/\s+/g, " ");
+}
+
 /**
  * Grade a task submission from 0 to 100.
+ * Supports both structured QA ({ verdict, evidenceQuote, rationale }) and legacy responseText.
  * @param {object} task - Prisma Task record
- * @param {{ responseText: string, durationSeconds: number, wordCount: number }} submission
+ * @param {{ responseText?: string, verdict?: string, evidenceQuote?: string, rationale?: string, durationSeconds: number, wordCount?: number }} submission
  * @param {{ recentTexts?: string[] }} options
  * @returns {{ scorePct: number, passed: boolean, feedback: string[], breakdown: object }}
  */
-export function gradeSubmission(task, { responseText, durationSeconds, wordCount }, options = {}) {
-  const text = String(responseText || "").trim();
-  const words = text ? text.split(/\s+/).filter(Boolean) : [];
+export function gradeSubmission(task, submission, options = {}) {
+  const {
+    responseText = "",
+    verdict,
+    evidenceQuote,
+    rationale,
+    durationSeconds = 0,
+    wordCount = 0
+  } = submission || {};
+
+  const combinedText = String(rationale || responseText || "").trim();
+  const words = combinedText ? combinedText.split(/\s+/).filter(Boolean) : [];
   const actualWordCount = Math.max(wordCount || 0, words.length);
   const feedback = [];
 
-  // 1. Word count & completeness (35 pts)
+  // 1. Word count & completeness (25 pts)
   const minWords = getMinWordsForTask(task);
-  let lengthScore = 35;
+  let lengthScore = 25;
   if (actualWordCount === 0) {
     lengthScore = 0;
-    feedback.push("Submission is empty.");
+    feedback.push("Rationale / response is empty.");
   } else if (actualWordCount < minWords) {
     const ratio = actualWordCount / minWords;
-    lengthScore = Math.round(35 * Math.max(0.15, ratio));
+    lengthScore = Math.round(25 * Math.max(0.15, ratio));
     feedback.push(`Too brief (${actualWordCount} words; expected at least ${minWords} words).`);
   } else if (task.wordTargetMax && actualWordCount > task.wordTargetMax * 1.3) {
-    lengthScore = 28;
+    lengthScore = 20;
     feedback.push(`Slightly over target length (${actualWordCount} vs max ${task.wordTargetMax} words).`);
   }
 
-  // 2. Effort & pacing (20 pts)
+  // 2. Effort & pacing (15 pts)
   const estSeconds = Math.max(15, (task.estMinutes || 2) * 60);
   const minExpectedSeconds = Math.max(8, Math.round(estSeconds * 0.15));
-  let pacingScore = 20;
+  let pacingScore = 15;
   if (durationSeconds < minExpectedSeconds) {
-    pacingScore = Math.round(20 * Math.max(0.2, durationSeconds / minExpectedSeconds));
+    pacingScore = Math.round(15 * Math.max(0.2, durationSeconds / minExpectedSeconds));
     feedback.push(`Submitted too quickly (${durationSeconds}s; expected at least ~${minExpectedSeconds}s of review).`);
   }
 
-  // 3. Anti-filler & uniqueness (25 pts)
-  let qualityScore = 25;
+  // 3. Anti-filler, uniqueness & cross-submission plagiarism (20 pts)
+  let qualityScore = 20;
   const uniqueWords = new Set(words.map((w) => w.toLowerCase()));
   const uniqueRatio = words.length > 0 ? uniqueWords.size / words.length : 0;
   if (words.length >= 6 && uniqueRatio < 0.45) {
-    qualityScore -= 15;
+    qualityScore -= 12;
     feedback.push("High repetition detected; avoid copy-paste filler.");
   }
   const titleLower = String(task.title || "").toLowerCase();
-  if (titleLower && text.toLowerCase() === titleLower) {
+  if (titleLower && combinedText.toLowerCase() === titleLower) {
     qualityScore = 0;
     feedback.push("Response cannot simply repeat the task title.");
   }
-  if (/(.)\1{5,}/.test(text)) {
-    qualityScore = Math.max(0, qualityScore - 10);
+  if (/(.)\1{5,}/.test(combinedText)) {
+    qualityScore = Math.max(0, qualityScore - 8);
     feedback.push("Repeated character spam detected.");
   }
   const recentTexts = Array.isArray(options.recentTexts) ? options.recentTexts : [];
-  if (words.length >= 6 && recentTexts.some((prev) => jaccardSimilarity(text, prev) >= 0.8)) {
+  let isPlagiarized = false;
+  if (words.length >= 6 && recentTexts.some((prev) => jaccardSimilarity(combinedText, prev) >= 0.8)) {
     qualityScore = 0;
+    isPlagiarized = true;
     feedback.push("Response is too similar to a previous submission (possible copy-paste).");
   }
 
-  // 4. Topic & rubric relevance (20 pts)
+  // 4. Verifiable Artifact Evidence & Golden Verdict (25 pts)
+  let evidenceScore = 25;
+  const hasArtifact = Boolean(task.artifactJson);
+  const artifactBlob = artifactToSearchableText(task.artifactJson);
+
+  if (hasArtifact && evidenceQuote !== undefined) {
+    const cleanQuote = String(evidenceQuote || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (cleanQuote.length < 8) {
+      evidenceScore -= 15;
+      feedback.push("Evidence quote is too short; quote a concrete span from the task artifact.");
+    } else if (!artifactBlob.includes(cleanQuote)) {
+      evidenceScore -= 15;
+      feedback.push("Evidence quote was not found inside the task artifact.");
+    }
+  }
+
+  const expectedVerdict = task.expectedAnswerJson?.verdict;
+  if (task.isGoldenCheck && expectedVerdict) {
+    if (!verdict) {
+      evidenceScore = Math.max(0, evidenceScore - 15);
+      feedback.push("Golden/canary task requires selecting a verdict.");
+    } else if (String(verdict).toUpperCase() !== String(expectedVerdict).toUpperCase()) {
+      evidenceScore = 0;
+      feedback.push(`Verdict mismatch on canary calibration check (selected ${verdict}).`);
+    }
+  }
+
+  // 5. Topic & rubric relevance (15 pts)
   const taskKeywords = new Set([
     ...extractKeywords(task.title),
     ...extractKeywords(task.category)
   ]);
-  const responseLower = text.toLowerCase();
+  const responseLower = combinedText.toLowerCase();
   let matched = 0;
   for (const kw of taskKeywords) {
     if (responseLower.includes(kw)) matched++;
   }
-  let relevanceScore = 20;
+  let relevanceScore = 15;
   if (taskKeywords.size > 0 && matched === 0 && actualWordCount < minWords * 1.5) {
-    relevanceScore = 8;
+    relevanceScore = 6;
     feedback.push("Response appears off-topic relative to the task title and rubric.");
   }
 
-  const scorePct = Math.max(
+  const rawScorePct = Math.max(
     0,
-    Math.min(100, lengthScore + pacingScore + qualityScore + relevanceScore)
+    Math.min(100, lengthScore + pacingScore + qualityScore + evidenceScore + relevanceScore)
   );
-  const passed = scorePct >= PASS_THRESHOLD_PCT;
+  const scorePct = isPlagiarized ? Math.min(rawScorePct, 55) : rawScorePct;
+  const passed = !isPlagiarized && scorePct >= PASS_THRESHOLD_PCT;
 
   if (passed && feedback.length === 0) {
-    feedback.push("Meets accuracy, length, and rubric requirements.");
+    feedback.push("Meets artifact evidence, verdict, and rubric requirements.");
   }
 
   return {
@@ -133,6 +178,7 @@ export function gradeSubmission(task, { responseText, durationSeconds, wordCount
       lengthScore,
       pacingScore,
       qualityScore,
+      evidenceScore,
       relevanceScore
     }
   };

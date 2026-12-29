@@ -74,9 +74,11 @@ model Task {
   surgeBonusPct   Int        @default(0)
   isGoldenCheck   Boolean    @default(false)
   isPaused        Boolean    @default(false)
-  wordTargetMin   Int?
-  wordTargetMax   Int?
-  requesterId     String?
+  wordTargetMin      Int?
+  wordTargetMax      Int?
+  artifactJson       Json?
+  expectedAnswerJson Json?
+  requesterId        String?
   requester       User?      @relation("RequesterTasks", fields: [requesterId], references: [id])
   createdAt       DateTime   @default(now())
 
