@@ -12,6 +12,7 @@ import requesterRoutes from "./routes/requester.js";
 import adminRoutes from "./routes/admin.js";
 
 const app = express();
+app.set("trust proxy", 1);
 const PORT = Number(process.env.PORT || 4000);
 
 app.use(helmet({ contentSecurityPolicy: false }));
