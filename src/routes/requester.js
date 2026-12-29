@@ -50,7 +50,10 @@ router.post("/batches", requireAuth, async (req, res, next) => {
       difficulty: z.enum(["EASY", "MEDIUM", "EXPERT"]),
       payUsd: z.number().positive(),
       estMinutes: z.number().int().min(1).max(60),
-      totalSlots: z.number().int().min(1).max(5000)
+      totalSlots: z.number().int().min(1).max(5000),
+      artifactJson: z.record(z.any()).refine((obj) => Object.keys(obj).length > 0, {
+        message: "A concrete artifactJson payload is required (no artifact = no task)."
+      })
     }).parse(req.body);
 
     const task = await prisma.task.create({

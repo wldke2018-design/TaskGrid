@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
@@ -155,6 +156,37 @@ router.post("/withdraw", requireAuth, async (req, res, next) => {
     });
 
     res.status(201).json(result);
+  } catch (err) {
+    next(err);
+  }
+});
+
+// Signed webhook for Global LinkBank transfer confirmations
+router.post("/linkbank-webhook", async (req, res, next) => {
+  try {
+    const secret = process.env.LINKBANK_WEBHOOK_SECRET;
+    if (!secret) {
+      return res.status(503).json({ error: "LINKBANK_WEBHOOK_SECRET not configured" });
+    }
+    const sig = String(req.headers["x-linkbank-signature"] || "");
+    const expected = crypto.createHmac("sha256", secret).update(JSON.stringify(req.body)).digest("hex");
+    if (!sig || sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
+      return res.status(401).json({ error: "Invalid webhook signature" });
+    }
+
+    const { reference, status } = z.object({
+      reference: z.string().min(3),
+      status: z.enum(["COMPLETED", "FAILED"])
+    }).parse(req.body);
+
+    const txn = await prisma.transaction.findUnique({ where: { reference } });
+    if (!txn) return res.status(404).json({ error: "Transaction not found" });
+
+    await prisma.transaction.update({
+      where: { id: txn.id },
+      data: { status }
+    });
+    res.json({ ok: true });
   } catch (err) {
     next(err);
   }

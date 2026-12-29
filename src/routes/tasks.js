@@ -62,6 +62,15 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
         throw Object.assign(new Error("Task unavailable"), { status: 400 });
       }
 
+      // Enforce accuracy tier gating on EXPERT tasks
+      const submittingUser = await tx.user.findUnique({ where: { id: req.user.id } });
+      if (task.difficulty === "EXPERT" && (submittingUser?.accuracyPct ?? 100) < 85) {
+        throw Object.assign(
+          new Error(`EXPERT tasks require ≥ 85% accuracy (yours is ${submittingUser.accuracyPct.toFixed(1)}%). Complete EASY/MEDIUM tasks to restore access.`),
+          { status: 403 }
+        );
+      }
+
       // Prevent duplicate active/approved submissions for the same task
       const existingSub = await tx.submission.findFirst({
         where: {
@@ -87,15 +96,27 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
 
       const grade = gradeSubmission(task, body, { recentTexts });
 
+      // Update dynamic accuracyPct on golden/canary checks
+      let nextAccuracy = submittingUser?.accuracyPct ?? 97.5;
+      if (task.isGoldenCheck) {
+        const observation = grade.passed ? 100 : 0;
+        nextAccuracy = Number((nextAccuracy * 0.85 + observation * 0.15).toFixed(1));
+        await tx.user.update({
+          where: { id: req.user.id },
+          data: { accuracyPct: nextAccuracy }
+        });
+      }
+
       if (!grade.passed) {
         const submission = await tx.submission.create({
           data: {
             userId: req.user.id,
             taskId: task.id,
-            payloadJson: { responseText: body.responseText, autoCheck: grade },
+            payloadJson: { responseText: body.responseText, verdict: body.verdict, evidenceQuote: body.evidenceQuote, rationale: body.rationale, autoCheck: grade },
             durationSeconds: body.durationSeconds,
             wordCount: body.wordCount,
             payoutUsd: 0,
+            scorePct: grade.scorePct,
             status: "REJECTED"
           }
         });
@@ -110,7 +131,8 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
           submission,
           pendingQaBalance: currentUser.pendingQaBalance,
           approvedBalance: currentUser.approvedBalance,
-          xp: currentUser.xp
+          xp: currentUser.xp,
+          accuracyPct: currentUser.accuracyPct
         };
       }
 
@@ -130,10 +152,11 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
         data: {
           userId: req.user.id,
           taskId: task.id,
-          payloadJson: { responseText: body.responseText, autoCheck: grade },
+          payloadJson: { responseText: body.responseText, verdict: body.verdict, evidenceQuote: body.evidenceQuote, rationale: body.rationale, autoCheck: grade },
           durationSeconds: body.durationSeconds,
           wordCount: body.wordCount,
           payoutUsd,
+          scorePct: grade.scorePct,
           status: "PENDING_QA"
         }
       });

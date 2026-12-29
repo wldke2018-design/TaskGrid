@@ -722,8 +722,25 @@ make
         <button class="btn-secondary" id="closeModalBtn">✕</button>
       </div>
       <p id="modalRubric"
-        style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
+        style="color:var(--muted);font-size:0.9rem;margin-bottom:10px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
       </p>
+      <pre id="modalArtifact" class="hidden"
+        style="font-size:0.8rem;white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;max-height:180px;overflow:auto;color:var(--text);"></pre>
+      <div id="modalStructuredQA" style="display:grid;grid-template-columns:160px 1fr;gap:10px;margin-bottom:10px;">
+        <div class="form-group" style="margin:0;">
+          <label style="font-size:0.78rem;">Verdict</label>
+          <select id="modalVerdict" style="width:100%;">
+            <option value="">Select verdict...</option>
+            <option value="APPROVE">APPROVE</option>
+            <option value="CONDITIONAL">CONDITIONAL</option>
+            <option value="REJECT">REJECT</option>
+          </select>
+        </div>
+        <div class="form-group" style="margin:0;">
+          <label style="font-size:0.78rem;">Evidence Quote (exact span from artifact)</label>
+          <input type="text" id="modalEvidence" placeholder="Paste the exact supporting quote from above..." style="width:100%;" />
+        </div>
+      </div>
       <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:8px;">
         <span>Timer: <strong id="modalTimer">0s</strong></span>
         <span>Words: <strong id="modalWords">0</strong></span>
@@ -846,6 +863,16 @@ make
       $("modalCategory").textContent = task.category;
       $("modalTitle").textContent = task.title;
       $("modalRubric").textContent = task.rubric;
+      const artEl = $("modalArtifact");
+      if (task.artifactJson) {
+        artEl.textContent = JSON.stringify(task.artifactJson, null, 2);
+        artEl.classList.remove("hidden");
+      } else {
+        artEl.textContent = "";
+        artEl.classList.add("hidden");
+      }
+      if ($("modalVerdict")) $("modalVerdict").value = "";
+      if ($("modalEvidence")) $("modalEvidence").value = "";
       const surgePay = task.payUsd * (1 + task.surgeBonusPct / 100);
       $("modalPay").textContent = fmtMoney(surgePay);
       $("modalResponse").value = "";
@@ -874,13 +901,18 @@ make
     $("submitTaskBtn").onclick = async () => {
       if (!state.activeTask) return;
       const responseText = $("modalResponse").value.trim();
-      if (!responseText) return showToast("Please enter a response before submitting.");
+      const verdict = $("modalVerdict")?.value || undefined;
+      const evidenceQuote = $("modalEvidence")?.value.trim() || undefined;
+      if (!responseText) return showToast("Please enter a rationale/response before submitting.");
       const wordCount = responseText.split(/\s+/).filter(Boolean).length;
       try {
         const res = await api(`/api/tasks/${state.activeTask.id}/submit`, {
           method: "POST",
           body: JSON.stringify({
             responseText,
+            rationale: responseText,
+            verdict,
+            evidenceQuote,
             durationSeconds: Math.max(1, state.elapsedSeconds),
             wordCount
           })

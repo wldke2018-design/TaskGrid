@@ -96,6 +96,7 @@ model Submission {
   durationSeconds Int
   wordCount       Int              @default(0)
   payoutUsd       Float
+  scorePct        Int?
   status          SubmissionStatus @default(PENDING_QA)
   disputeNote     String?
   createdAt       DateTime         @default(now())
@@ -103,6 +104,9 @@ model Submission {
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   task Task @relation(fields: [taskId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([scorePct])
 }
 
 model Transaction {
@@ -120,6 +124,8 @@ model Transaction {
   createdAt   DateTime          @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model AuditLog {
@@ -130,4 +136,6 @@ model AuditLog {
   createdAt DateTime @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
 }
