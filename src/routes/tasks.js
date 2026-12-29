@@ -2,6 +2,7 @@ import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../lib/prisma.js";
 import { requireAuth, seededShuffle } from "../lib/security.js";
+import { gradeSubmission } from "../lib/autoChecker.js";
 
 const router = Router();
 
@@ -49,6 +50,34 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
         throw Object.assign(new Error("Task unavailable"), { status: 400 });
       }
 
+      const grade = gradeSubmission(task, body);
+
+      if (!grade.passed) {
+        const submission = await tx.submission.create({
+          data: {
+            userId: req.user.id,
+            taskId: task.id,
+            payloadJson: { responseText: body.responseText, autoCheck: grade },
+            durationSeconds: body.durationSeconds,
+            wordCount: body.wordCount,
+            payoutUsd: 0,
+            status: "REJECTED"
+          }
+        });
+
+        const currentUser = await tx.user.findUnique({ where: { id: req.user.id } });
+        return {
+          returned: true,
+          scorePct: grade.scorePct,
+          passed: false,
+          feedback: grade.feedback,
+          submission,
+          pendingQaBalance: currentUser.pendingQaBalance,
+          approvedBalance: currentUser.approvedBalance,
+          xp: currentUser.xp
+        };
+      }
+
       const surgeMult = 1 + task.surgeBonusPct / 100;
       const payoutUsd = Number((task.payUsd * surgeMult).toFixed(2));
 
@@ -61,7 +90,7 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
         data: {
           userId: req.user.id,
           taskId: task.id,
-          payloadJson: { responseText: body.responseText },
+          payloadJson: { responseText: body.responseText, autoCheck: grade },
           durationSeconds: body.durationSeconds,
           wordCount: body.wordCount,
           payoutUsd,
@@ -91,6 +120,10 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
       });
 
       return {
+        returned: false,
+        scorePct: grade.scorePct,
+        passed: true,
+        feedback: grade.feedback,
         submission,
         pendingQaBalance: user.pendingQaBalance,
         approvedBalance: user.approvedBalance,

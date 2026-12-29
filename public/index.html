@@ -1,5 +1,7 @@
+make
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,7 +21,13 @@
       --danger: #ef4444;
       --purple: #8b5cf6;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: var(--bg);
@@ -27,7 +35,12 @@
       line-height: 1.5;
       min-height: 100vh;
     }
-    a { color: var(--accent); text-decoration: none; }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
     button {
       cursor: pointer;
       border: none;
@@ -36,7 +49,10 @@
       font-size: 0.9rem;
       transition: all 0.15s ease;
     }
-    input, select, textarea {
+
+    input,
+    select,
+    textarea {
       background: var(--bg);
       border: 1px solid var(--border);
       color: var(--text);
@@ -46,13 +62,45 @@
       width: 100%;
       outline: none;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
-    .btn-primary { background: var(--accent); color: #fff; padding: 10px 16px; }
-    .btn-primary:hover { background: var(--accent-hover); }
-    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); padding: 9px 14px; }
-    .btn-secondary:hover { border-color: var(--accent); }
-    .btn-success { background: var(--success); color: #052e16; padding: 10px 16px; }
-    .btn-danger { background: var(--danger); color: #fff; padding: 8px 12px; }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 16px;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 9px 14px;
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #052e16;
+      padding: 10px 16px;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+      padding: 8px 12px;
+    }
 
     /* Layout */
     header {
@@ -69,37 +117,152 @@
       gap: 16px;
       flex-wrap: wrap;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.2rem; letter-spacing: -0.02em; }
-    .brand-badge { background: linear-gradient(135deg, var(--accent), var(--purple)); padding: 4px 8px; border-radius: 6px; font-size: 0.75rem; color: #fff; }
-    .nav-tabs { display: flex; gap: 8px; }
-    .nav-tab { background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 8px; }
-    .nav-tab.active { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
-    .user-pill { display: flex; align-items: center; gap: 12px; font-size: 0.88rem; }
-    .balance-chip { background: rgba(16, 185, 129, 0.12); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.3); padding: 5px 10px; border-radius: 999px; font-weight: 700; }
 
-    .container { max-width: 1280px; margin: 0 auto; padding: 24px; }
-    .hidden { display: none !important; }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: #fff;
+    }
+
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .nav-tab {
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+
+    .nav-tab.active {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.88rem;
+    }
+
+    .balance-chip {
+      background: rgba(16, 185, 129, 0.12);
+      color: var(--success);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
 
     /* Auth Screen */
-    .auth-wrap { max-width: 440px; margin: 60px auto; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; }
-    .auth-wrap h1 { font-size: 1.5rem; margin-bottom: 6px; }
-    .auth-wrap p { color: var(--muted); font-size: 0.9rem; margin-bottom: 20px; }
-    .form-group { margin-bottom: 14px; }
-    .form-group label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 6px; }
+    .auth-wrap {
+      max-width: 440px;
+      margin: 60px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+    }
+
+    .auth-wrap h1 {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+
+    .auth-wrap p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
 
     /* Stats Bar */
-    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
-    .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
-    .stat-label { font-size: 0.8rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .stat-value { font-size: 1.5rem; font-weight: 800; margin-top: 4px; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .stat-value {
+      font-size: 1.5rem;
+      font-weight: 800;
+      margin-top: 4px;
+    }
 
     /* Filters */
-    .filters-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; align-items: center; }
-    .filters-bar input { max-width: 280px; }
-    .filters-bar select { max-width: 220px; }
+    .filters-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+
+    .filters-bar input {
+      max-width: 280px;
+    }
+
+    .filters-bar select {
+      max-width: 220px;
+    }
 
     /* Task Grid */
-    .task-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+    .task-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      gap: 16px;
+    }
+
     .task-card {
       background: var(--surface);
       border: 1px solid var(--border);
@@ -111,419 +274,539 @@
       gap: 12px;
       transition: transform 0.15s ease, border-color 0.15s ease;
     }
-    .task-card:hover { transform: translateY(-2px); border-color: var(--accent); }
-    .task-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .tag { font-size: 0.72rem; font-weight: 700; padding: 3px 8px; border-radius: 6px; background: var(--surface-2); color: var(--muted); }
-    .tag.EASY { color: var(--success); background: rgba(16, 185, 129, 0.12); }
-    .tag.MEDIUM { color: var(--warning); background: rgba(245, 158, 11, 0.12); }
-    .tag.EXPERT { color: var(--purple); background: rgba(139, 92, 246, 0.15); }
-    .tag.surge { color: #fbbf24; background: rgba(245, 158, 11, 0.18); }
-    .tag.golden { color: #38bdf8; background: rgba(56, 189, 248, 0.15); }
-    .task-title { font-size: 1.02rem; font-weight: 700; }
-    .task-rubric { font-size: 0.85rem; color: var(--muted); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-    .task-footer { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border); padding-top: 12px; }
-    .pay-amount { font-size: 1.1rem; font-weight: 800; color: var(--success); }
+
+    .task-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .task-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      color: var(--muted);
+    }
+
+    .tag.EASY {
+      color: var(--success);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .tag.MEDIUM {
+      color: var(--warning);
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .tag.EXPERT {
+      color: var(--purple);
+      background: rgba(139, 92, 246, 0.15);
+    }
+
+    .tag.surge {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.18);
+    }
+
+    .tag.golden {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.15);
+    }
+
+    .task-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+    }
+
+    .task-rubric {
+      font-size: 0.85rem;
+      color: var(--muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .task-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+      padding-top: 12px;
+    }
+
+    .pay-amount {
+      font-size: 1.1rem;
+      font-weight: 800;
+      color: var(--success);
+    }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.75);
-      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 100;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
     }
+
     .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-      max-width: 680px; width: 100%; padding: 24px; max-height: 90vh; overflow-y: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      max-width: 680px;
+      width: 100%;
+      padding: 24px;
+      max-height: 90vh;
+      overflow-y: auto;
     }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 20px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
-    th { color: var(--muted); font-weight: 600; }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+
+    th,
+    td {
+      text-align: left;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-weight: 600;
+    }
+
     .toast {
-      position: fixed; bottom: 20px; right: 20px; background: var(--surface-2);
-      border: 1px solid var(--accent); color: var(--text); padding: 12px 18px;
-      border-radius: 10px; z-index: 200; font-size: 0.9rem; box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 12px 18px;
+      border-radius: 10px;
+      z-index: 200;
+      font-size: 0.9rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
   </style>
 </head>
+
 <body>
 
-<header id="appHeader" class="hidden">
-  <div class="brand">
-    <span>TaskGrid</span>
-    <span class="brand-badge">v3 LIVE</span>
+  <header id="appHeader" class="hidden">
+    <div class="brand">
+      <span>TaskGrid</span>
+      <span class="brand-badge">v3 LIVE</span>
+    </div>
+    <nav class="nav-tabs">
+      <button class="nav-tab active" data-tab="feed">Task Feed</button>
+      <button class="nav-tab" data-tab="wallet">Wallet & Payouts</button>
+      <button class="nav-tab" data-tab="requester">Requester Studio</button>
+      <button class="nav-tab hidden" id="adminNavTab" data-tab="admin">Admin</button>
+    </nav>
+    <div class="user-pill">
+      <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
+        <option value="USD">USD ($)</option>
+        <option value="KES">KES (KSh)</option>
+        <option value="EUR">EUR (€)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="NGN">NGN (₦)</option>
+        <option value="ZAR">ZAR (R)</option>
+        <option value="INR">INR (₹)</option>
+      </select>
+      <span class="balance-chip" id="headerBalance">$0.00</span>
+      <span id="headerUser" style="color:var(--muted);"></span>
+      <button class="btn-secondary" id="logoutBtn" style="padding:6px 10px;font-size:0.8rem;">Logout</button>
+    </div>
+  </header>
+
+  <!-- AUTH VIEW -->
+  <div id="authView" class="auth-wrap">
+    <h1 id="authTitle">Sign in to TaskGrid</h1>
+    <p id="authSubtitle">Access 364+ AI training, RLHF, vision & micro-work tasks.</p>
+    <form id="authForm">
+      <div class="form-group hidden" id="nameGroup">
+        <label>Full Name</label>
+        <input type="text" id="authName" placeholder="e.g. Alex Kamau" />
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" id="authEmail" required placeholder="you@example.com" />
+      </div>
+      <div class="form-group">
+        <label>Password (min 8 chars)</label>
+        <input type="password" id="authPassword" required placeholder="••••••••" />
+      </div>
+      <div class="form-group hidden" id="roleGroup">
+        <label>Account Role</label>
+        <select id="authRole">
+          <option value="WORKER">Worker (Complete tasks & earn)</option>
+          <option value="REQUESTER">Requester (Post batches)</option>
+        </select>
+      </div>
+      <button type="submit" class="btn-primary" style="width:100%;margin-top:6px;" id="authSubmitBtn">Sign In</button>
+    </form>
+    <p style="margin-top:16px;text-align:center;font-size:0.85rem;color:var(--muted);">
+      <span id="authToggleText">Don't have an account?</span>
+      <a href="#" id="authToggleLink">Create one</a>
+    </p>
   </div>
-  <nav class="nav-tabs">
-    <button class="nav-tab active" data-tab="feed">Task Feed</button>
-    <button class="nav-tab" data-tab="wallet">Wallet & Payouts</button>
-    <button class="nav-tab" data-tab="requester">Requester Studio</button>
-    <button class="nav-tab hidden" id="adminNavTab" data-tab="admin">Admin</button>
-  </nav>
-  <div class="user-pill">
-    <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
-      <option value="USD">USD ($)</option>
-      <option value="KES">KES (KSh)</option>
-      <option value="EUR">EUR (€)</option>
-      <option value="GBP">GBP (£)</option>
-      <option value="NGN">NGN (₦)</option>
-      <option value="ZAR">ZAR (R)</option>
-      <option value="INR">INR (₹)</option>
-    </select>
-    <span class="balance-chip" id="headerBalance">$0.00</span>
-    <span id="headerUser" style="color:var(--muted);"></span>
-    <button class="btn-secondary" id="logoutBtn" style="padding:6px 10px;font-size:0.8rem;">Logout</button>
-  </div>
-</header>
 
-<!-- AUTH VIEW -->
-<div id="authView" class="auth-wrap">
-  <h1 id="authTitle">Sign in to TaskGrid</h1>
-  <p id="authSubtitle">Access 364+ AI training, RLHF, vision & micro-work tasks.</p>
-  <form id="authForm">
-    <div class="form-group hidden" id="nameGroup">
-      <label>Full Name</label>
-      <input type="text" id="authName" placeholder="e.g. Alex Kamau" />
-    </div>
-    <div class="form-group">
-      <label>Email Address</label>
-      <input type="email" id="authEmail" required placeholder="you@example.com" />
-    </div>
-    <div class="form-group">
-      <label>Password (min 8 chars)</label>
-      <input type="password" id="authPassword" required placeholder="••••••••" />
-    </div>
-    <div class="form-group hidden" id="roleGroup">
-      <label>Account Role</label>
-      <select id="authRole">
-        <option value="WORKER">Worker (Complete tasks & earn)</option>
-        <option value="REQUESTER">Requester (Post batches)</option>
-      </select>
-    </div>
-    <button type="submit" class="btn-primary" style="width:100%;margin-top:6px;" id="authSubmitBtn">Sign In</button>
-  </form>
-  <p style="margin-top:16px;text-align:center;font-size:0.85rem;color:var(--muted);">
-    <span id="authToggleText">Don't have an account?</span>
-    <a href="#" id="authToggleLink">Create one</a>
-  </p>
-</div>
-
-<!-- MAIN APP VIEW -->
-<main id="mainView" class="container hidden">
-  <!-- FEED TAB -->
-  <section id="tab-feed">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Approved Balance</div>
-        <div class="stat-value" id="statApproved" style="color:var(--success);">$0.00</div>
+  <!-- MAIN APP VIEW -->
+  <main id="mainView" class="container hidden">
+    <!-- FEED TAB -->
+    <section id="tab-feed">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Approved Balance</div>
+          <div class="stat-value" id="statApproved" style="color:var(--success);">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Pending QA</div>
+          <div class="stat-value" id="statPending" style="color:var(--warning);">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Specialist Rank</div>
+          <div class="stat-value" id="statRank" style="font-size:1.15rem;">Verified Specialist</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">XP & Accuracy</div>
+          <div class="stat-value" id="statXp">420 XP • 97.5%</div>
+        </div>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Pending QA</div>
-        <div class="stat-value" id="statPending" style="color:var(--warning);">$0.00</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">Specialist Rank</div>
-        <div class="stat-value" id="statRank" style="font-size:1.15rem;">Verified Specialist</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">XP & Accuracy</div>
-        <div class="stat-value" id="statXp">420 XP • 97.5%</div>
-      </div>
-    </div>
 
-    <div class="filters-bar">
-      <input type="text" id="searchInput" placeholder="Search 364+ tasks..." />
-      <select id="categoryFilter">
-        <option value="ALL">All Categories</option>
-        <option value="AI Training & RLHF">AI Training & RLHF</option>
-        <option value="Computer Vision & Annotation">Computer Vision & Annotation</option>
-        <option value="Audio, Speech & Language">Audio, Speech & Language</option>
-        <option value="Search Engine & Ad Relevance">Search Engine & Ad Relevance</option>
-        <option value="Data Entry, Research & Moderation">Data Entry, Research & Moderation</option>
-        <option value="UX Testing, Surveys & Micro-Gigs">UX Testing, Surveys & Micro-Gigs</option>
-        <option value="Writing, Copy & Prompting">Writing, Copy & Prompting</option>
-      </select>
-      <select id="difficultyFilter">
-        <option value="ALL">All Difficulties</option>
-        <option value="EASY">Easy</option>
-        <option value="MEDIUM">Medium</option>
-        <option value="EXPERT">Expert</option>
-      </select>
-      <button class="btn-secondary" id="shuffleFeedBtn">Shuffle Feed</button>
-      <span id="taskCountBadge" style="color:var(--muted);font-size:0.85rem;margin-left:auto;"></span>
-    </div>
-
-    <div id="taskGrid" class="task-grid"></div>
-  </section>
-
-  <!-- WALLET TAB -->
-  <section id="tab-wallet" class="hidden">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Withdrawable (Approved)</div>
-        <div class="stat-value" id="walletApproved" style="color:var(--success);">$0.00</div>
+      <div class="filters-bar">
+        <input type="text" id="searchInput" placeholder="Search 364+ tasks..." />
+        <select id="categoryFilter">
+          <option value="ALL">All Categories</option>
+          <option value="AI Training & RLHF">AI Training & RLHF</option>
+          <option value="Computer Vision & Annotation">Computer Vision & Annotation</option>
+          <option value="Audio, Speech & Language">Audio, Speech & Language</option>
+          <option value="Search Engine & Ad Relevance">Search Engine & Ad Relevance</option>
+          <option value="Data Entry, Research & Moderation">Data Entry, Research & Moderation</option>
+          <option value="UX Testing, Surveys & Micro-Gigs">UX Testing, Surveys & Micro-Gigs</option>
+          <option value="Writing, Copy & Prompting">Writing, Copy & Prompting</option>
+        </select>
+        <select id="difficultyFilter">
+          <option value="ALL">All Difficulties</option>
+          <option value="EASY">Easy</option>
+          <option value="MEDIUM">Medium</option>
+          <option value="EXPERT">Expert</option>
+        </select>
+        <button class="btn-secondary" id="shuffleFeedBtn">Shuffle Feed</button>
+        <span id="taskCountBadge" style="color:var(--muted);font-size:0.85rem;margin-left:auto;"></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">In QA Review</div>
-        <div class="stat-value" id="walletPending" style="color:var(--warning);">$0.00</div>
-        <button class="btn-secondary" id="fastTrackQaBtn" style="margin-top:10px;font-size:0.78rem;padding:6px 10px;">Fast-Track QA (Demo)</button>
+
+      <div id="taskGrid" class="task-grid"></div>
+    </section>
+
+    <!-- WALLET TAB -->
+    <section id="tab-wallet" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Withdrawable (Approved)</div>
+          <div class="stat-value" id="walletApproved" style="color:var(--success);">$0.00</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">In QA Review</div>
+          <div class="stat-value" id="walletPending" style="color:var(--warning);">$0.00</div>
+          <button class="btn-secondary" id="fastTrackQaBtn"
+            style="margin-top:10px;font-size:0.78rem;padding:6px 10px;">Fast-Track QA (Demo)</button>
+        </div>
       </div>
-    </div>
 
-    <div class="panel">
-      <h3 style="margin-bottom:14px;">Withdraw Funds (Default PIN: 1234)</h3>
-      <form id="withdrawForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
-        <div class="form-group" style="margin:0;">
-          <label>Amount (USD)</label>
-          <input type="number" step="0.01" min="1" id="wdAmount" required placeholder="10.00" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Method</label>
-          <select id="wdMethod">
-            <option value="MPESA">M-Pesa (1.5% fee)</option>
-            <option value="USDT">USDT TRC20 (1.0% fee)</option>
-            <option value="PAYONEER">Payoneer (2.5% fee)</option>
-            <option value="PAYPAL">PayPal (2.5% fee)</option>
-          </select>
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>Destination (Phone / Email / Wallet)</label>
-          <input type="text" id="wdDest" required placeholder="+254712345678" />
-        </div>
-        <div class="form-group" style="margin:0;">
-          <label>4-Digit PIN</label>
-          <input type="password" maxlength="4" pattern="\d{4}" id="wdPin" required placeholder="1234" />
-        </div>
-        <button type="submit" class="btn-success">Withdraw Now</button>
-      </form>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin-bottom:12px;">Transaction Ledger</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Reference</th>
-              <th>Type</th>
-              <th>Status</th>
-              <th>Net</th>
-              <th>Note</th>
-              <th>Date</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody"></tbody>
-        </table>
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Withdraw Funds (Default PIN: 1234)</h3>
+        <form id="withdrawForm"
+          style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;align-items:end;">
+          <div class="form-group" style="margin:0;">
+            <label>Amount (USD)</label>
+            <input type="number" step="0.01" min="1" id="wdAmount" required placeholder="10.00" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Method</label>
+            <select id="wdMethod">
+              <option value="MPESA">M-Pesa (1.5% fee)</option>
+              <option value="USDT">USDT TRC20 (1.0% fee)</option>
+              <option value="PAYONEER">Payoneer (2.5% fee)</option>
+              <option value="PAYPAL">PayPal (2.5% fee)</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>Destination (Phone / Email / Wallet)</label>
+            <input type="text" id="wdDest" required placeholder="+254712345678" />
+          </div>
+          <div class="form-group" style="margin:0;">
+            <label>4-Digit PIN</label>
+            <input type="password" maxlength="4" pattern="\d{4}" id="wdPin" required placeholder="1234" />
+          </div>
+          <button type="submit" class="btn-success">Withdraw Now</button>
+        </form>
       </div>
-    </div>
-  </section>
 
-  <!-- REQUESTER TAB -->
-  <section id="tab-requester" class="hidden">
-    <div class="panel">
-      <h3 style="margin-bottom:14px;">Launch New Task Batch</h3>
-      <form id="batchForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
-        <div class="form-group">
-          <label>Category</label>
-          <select id="reqCategory">
-            <option value="AI Training & RLHF">AI Training & RLHF</option>
-            <option value="Computer Vision & Annotation">Computer Vision & Annotation</option>
-            <option value="Audio, Speech & Language">Audio, Speech & Language</option>
-            <option value="Search Engine & Ad Relevance">Search Engine & Ad Relevance</option>
-            <option value="Data Entry, Research & Moderation">Data Entry, Research & Moderation</option>
-            <option value="UX Testing, Surveys & Micro-Gigs">UX Testing, Surveys & Micro-Gigs</option>
-            <option value="Writing, Copy & Prompting">Writing, Copy & Prompting</option>
-          </select>
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Transaction Ledger</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Reference</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Net</th>
+                <th>Note</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody id="ledgerBody"></tbody>
+          </table>
         </div>
-        <div class="form-group">
-          <label>Task Title</label>
-          <input type="text" id="reqTitle" required placeholder="e.g. Evaluate Swahili RAG responses" />
+      </div>
+    </section>
+
+    <!-- REQUESTER TAB -->
+    <section id="tab-requester" class="hidden">
+      <div class="panel">
+        <h3 style="margin-bottom:14px;">Launch New Task Batch</h3>
+        <form id="batchForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+          <div class="form-group">
+            <label>Category</label>
+            <select id="reqCategory">
+              <option value="AI Training & RLHF">AI Training & RLHF</option>
+              <option value="Computer Vision & Annotation">Computer Vision & Annotation</option>
+              <option value="Audio, Speech & Language">Audio, Speech & Language</option>
+              <option value="Search Engine & Ad Relevance">Search Engine & Ad Relevance</option>
+              <option value="Data Entry, Research & Moderation">Data Entry, Research & Moderation</option>
+              <option value="UX Testing, Surveys & Micro-Gigs">UX Testing, Surveys & Micro-Gigs</option>
+              <option value="Writing, Copy & Prompting">Writing, Copy & Prompting</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Task Title</label>
+            <input type="text" id="reqTitle" required placeholder="e.g. Evaluate Swahili RAG responses" />
+          </div>
+          <div class="form-group">
+            <label>Difficulty</label>
+            <select id="reqDifficulty">
+              <option value="EASY">Easy</option>
+              <option value="MEDIUM">Medium</option>
+              <option value="EXPERT">Expert</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pay per Task (USD)</label>
+            <input type="number" step="0.05" min="0.1" id="reqPay" required value="0.75" />
+          </div>
+          <div class="form-group">
+            <label>Est. Minutes</label>
+            <input type="number" min="1" max="60" id="reqMinutes" required value="4" />
+          </div>
+          <div class="form-group">
+            <label>Total Slots</label>
+            <input type="number" min="1" max="5000" id="reqSlots" required value="50" />
+          </div>
+          <div class="form-group" style="grid-column:1 / -1;">
+            <label>Rubric / Instructions</label>
+            <textarea id="reqRubric" rows="2" required placeholder="Provide clear grading criteria..."></textarea>
+          </div>
+          <div>
+            <button type="submit" class="btn-primary">Publish Batch</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Your Published Batches</h3>
+        <div id="batchesList" style="color:var(--muted);">Loading batches...</div>
+      </div>
+    </section>
+
+    <!-- ADMIN TAB -->
+    <section id="tab-admin" class="hidden">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total Users</div>
+          <div class="stat-value" id="admUsers">0</div>
         </div>
-        <div class="form-group">
-          <label>Difficulty</label>
-          <select id="reqDifficulty">
-            <option value="EASY">Easy</option>
-            <option value="MEDIUM">Medium</option>
-            <option value="EXPERT">Expert</option>
-          </select>
+        <div class="stat-card">
+          <div class="stat-label">Total Tasks</div>
+          <div class="stat-value" id="admTasks">0</div>
         </div>
-        <div class="form-group">
-          <label>Pay per Task (USD)</label>
-          <input type="number" step="0.05" min="0.1" id="reqPay" required value="0.75" />
+        <div class="stat-card">
+          <div class="stat-label">Pending QA</div>
+          <div class="stat-value" id="admPendingQa" style="color:var(--warning);">0</div>
         </div>
-        <div class="form-group">
-          <label>Est. Minutes</label>
-          <input type="number" min="1" max="60" id="reqMinutes" required value="4" />
+        <div class="stat-card">
+          <div class="stat-label">Disputes</div>
+          <div class="stat-value" id="admDisputes" style="color:var(--danger);">0</div>
         </div>
-        <div class="form-group">
-          <label>Total Slots</label>
-          <input type="number" min="1" max="5000" id="reqSlots" required value="50" />
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">QA Review Queue</h3>
+        <div id="admSubmissionsList" style="color:var(--muted);">Loading submissions...</div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Users & Roles</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Approved</th>
+                <th>Pending QA</th>
+              </tr>
+            </thead>
+            <tbody id="admUsersBody"></tbody>
+          </table>
         </div>
-        <div class="form-group" style="grid-column:1 / -1;">
-          <label>Rubric / Instructions</label>
-          <textarea id="reqRubric" rows="2" required placeholder="Provide clear grading criteria..."></textarea>
-        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-bottom:12px;">Recent Audit Logs</h3>
+        <div id="admAuditLogs" style="font-size:0.85rem;color:var(--muted);"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TASK WORKSPACE MODAL -->
+  <div id="taskModal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="modal-header">
         <div>
-          <button type="submit" class="btn-primary">Publish Batch</button>
+          <span id="modalCategory" class="tag"></span>
+          <h2 id="modalTitle" style="margin-top:6px;font-size:1.2rem;"></h2>
         </div>
-      </form>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin-bottom:12px;">Your Published Batches</h3>
-      <div id="batchesList" style="color:var(--muted);">Loading batches...</div>
-    </div>
-  </section>
-
-  <!-- ADMIN TAB -->
-  <section id="tab-admin" class="hidden">
-    <div class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">Total Users</div>
-        <div class="stat-value" id="admUsers">0</div>
+        <button class="btn-secondary" id="closeModalBtn">✕</button>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Total Tasks</div>
-        <div class="stat-value" id="admTasks">0</div>
+      <p id="modalRubric"
+        style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
+      </p>
+      <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:8px;">
+        <span>Timer: <strong id="modalTimer">0s</strong></span>
+        <span>Words: <strong id="modalWords">0</strong></span>
+        <span>Payout: <strong id="modalPay" style="color:var(--success);"></strong></span>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Pending QA</div>
-        <div class="stat-value" id="admPendingQa" style="color:var(--warning);">0</div>
+      <textarea id="modalResponse" rows="6"
+        placeholder="Enter your high-quality annotation, evaluation, or response here..."></textarea>
+      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+        <button class="btn-secondary" id="skipTaskBtn">Skip Task</button>
+        <button class="btn-primary" id="submitTaskBtn">Submit & Earn</button>
       </div>
-      <div class="stat-card">
-        <div class="stat-label">Disputes</div>
-        <div class="stat-value" id="admDisputes" style="color:var(--danger);">0</div>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin-bottom:12px;">QA Review Queue</h3>
-      <div id="admSubmissionsList" style="color:var(--muted);">Loading submissions...</div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin-bottom:12px;">Users & Roles</h3>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead>
-            <tr>
-              <th>Name</th>
-              <th>Email</th>
-              <th>Role</th>
-              <th>Approved</th>
-              <th>Pending QA</th>
-            </tr>
-          </thead>
-          <tbody id="admUsersBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="panel">
-      <h3 style="margin-bottom:12px;">Recent Audit Logs</h3>
-      <div id="admAuditLogs" style="font-size:0.85rem;color:var(--muted);"></div>
-    </div>
-  </section>
-</main>
-
-<!-- TASK WORKSPACE MODAL -->
-<div id="taskModal" class="modal-backdrop hidden">
-  <div class="modal">
-    <div class="modal-header">
-      <div>
-        <span id="modalCategory" class="tag"></span>
-        <h2 id="modalTitle" style="margin-top:6px;font-size:1.2rem;"></h2>
-      </div>
-      <button class="btn-secondary" id="closeModalBtn">✕</button>
-    </div>
-    <p id="modalRubric" style="color:var(--muted);font-size:0.9rem;margin-bottom:14px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);"></p>
-    <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:8px;">
-      <span>Timer: <strong id="modalTimer">0s</strong></span>
-      <span>Words: <strong id="modalWords">0</strong></span>
-      <span>Payout: <strong id="modalPay" style="color:var(--success);"></strong></span>
-    </div>
-    <textarea id="modalResponse" rows="6" placeholder="Enter your high-quality annotation, evaluation, or response here..."></textarea>
-    <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
-      <button class="btn-secondary" id="skipTaskBtn">Skip Task</button>
-      <button class="btn-primary" id="submitTaskBtn">Submit & Earn</button>
     </div>
   </div>
-</div>
 
-<div id="toast" class="toast hidden"></div>
+  <div id="toast" class="toast hidden"></div>
 
-<script>
-  const state = {
-    token: localStorage.getItem("tg_token") || null,
-    user: null,
-    tasks: [],
-    rates: { USD: 1, KES: 130.35, EUR: 0.92, GBP: 0.79, NGN: 1580, ZAR: 18.2, INR: 84.5 },
-    currency: localStorage.getItem("tg_currency") || "USD",
-    isRegister: false,
-    seed: "default",
-    activeTask: null,
-    timerInterval: null,
-    elapsedSeconds: 0
-  };
+  <script>
+    const state = {
+      token: localStorage.getItem("tg_token") || null,
+      user: null,
+      tasks: [],
+      rates: { USD: 1, KES: 130.35, EUR: 0.92, GBP: 0.79, NGN: 1580, ZAR: 18.2, INR: 84.5 },
+      currency: localStorage.getItem("tg_currency") || "USD",
+      isRegister: false,
+      seed: "default",
+      activeTask: null,
+      timerInterval: null,
+      elapsedSeconds: 0
+    };
 
-  const $ = (id) => document.getElementById(id);
+    const $ = (id) => document.getElementById(id);
 
-  function showToast(msg) {
-    const el = $("toast");
-    el.textContent = msg;
-    el.classList.remove("hidden");
-    setTimeout(() => el.classList.add("hidden"), 3200);
-  }
-
-  function fmtMoney(usd) {
-    const rate = state.rates[state.currency] || 1;
-    const val = (Number(usd || 0) * rate).toFixed(2);
-    const symbols = { USD: "$", KES: "KSh ", EUR: "€", GBP: "£", NGN: "₦", ZAR: "R ", INR: "₹" };
-    return `${symbols[state.currency] || "$"}${val}`;
-  }
-
-  async function api(path, opts = {}) {
-    const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
-    if (state.token) headers.Authorization = `Bearer ${state.token}`;
-    const res = await fetch(path, { ...opts, headers, credentials: "include" });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || "Request failed");
-    return data;
-  }
-
-  function updateUserUI() {
-    if (!state.user) return;
-    $("headerUser").textContent = state.user.name;
-    $("headerBalance").textContent = fmtMoney(state.user.approvedBalance);
-    $("statApproved").textContent = fmtMoney(state.user.approvedBalance);
-    $("statPending").textContent = fmtMoney(state.user.pendingQaBalance);
-    $("statRank").textContent = state.user.rankTier;
-    $("statXp").textContent = `${state.user.xp} XP • ${state.user.accuracyPct}%`;
-    $("walletApproved").textContent = fmtMoney(state.user.approvedBalance);
-    $("walletPending").textContent = fmtMoney(state.user.pendingQaBalance);
-    $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN" && state.user.email?.toLowerCase() !== "wldke2020@gmail.com");
-  }
-
-  async function loadTasks() {
-    const params = new URLSearchParams({
-      category: $("categoryFilter").value,
-      difficulty: $("difficultyFilter").value,
-      search: $("searchInput").value.trim(),
-      seed: state.seed
-    });
-    const data = await api(`/api/tasks?${params.toString()}`);
-    state.tasks = data.tasks;
-    $("taskCountBadge").textContent = `${data.count} tasks available`;
-    renderTasks();
-  }
-
-  function renderTasks() {
-    const grid = $("taskGrid");
-    if (!state.tasks.length) {
-      grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No tasks match your current filters.</div>`;
-      return;
+    function showToast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      setTimeout(() => el.classList.add("hidden"), 3200);
     }
-    grid.innerHTML = state.tasks.slice(0, 60).map((t) => {
-      const surgePay = t.payUsd * (1 + t.surgeBonusPct / 100);
-      return `
+
+    function fmtMoney(usd) {
+      const rate = state.rates[state.currency] || 1;
+      const val = (Number(usd || 0) * rate).toFixed(2);
+      const symbols = { USD: "$", KES: "KSh ", EUR: "€", GBP: "£", NGN: "₦", ZAR: "R ", INR: "₹" };
+      return `${symbols[state.currency] || "$"}${val}`;
+    }
+
+    async function api(path, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (state.token) headers.Authorization = `Bearer ${state.token}`;
+      const res = await fetch(path, { ...opts, headers, credentials: "include" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Request failed");
+      return data;
+    }
+
+    function updateUserUI() {
+      if (!state.user) return;
+      $("headerUser").textContent = state.user.name;
+      $("headerBalance").textContent = fmtMoney(state.user.approvedBalance);
+      $("statApproved").textContent = fmtMoney(state.user.approvedBalance);
+      $("statPending").textContent = fmtMoney(state.user.pendingQaBalance);
+      $("statRank").textContent = state.user.rankTier;
+      $("statXp").textContent = `${state.user.xp} XP • ${state.user.accuracyPct}%`;
+      $("walletApproved").textContent = fmtMoney(state.user.approvedBalance);
+      $("walletPending").textContent = fmtMoney(state.user.pendingQaBalance);
+      $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN");
+      $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN" && state.user.email?.toLowerCase() !== "wldke2020@gmail.com");
+    }
+
+    async function loadTasks() {
+      const params = new URLSearchParams({
+        category: $("categoryFilter").value,
+        difficulty: $("difficultyFilter").value,
+        search: $("searchInput").value.trim(),
+        seed: state.seed
+      });
+      const data = await api(`/api/tasks?${params.toString()}`);
+      state.tasks = data.tasks;
+      $("taskCountBadge").textContent = `${data.count} tasks available`;
+      renderTasks();
+    }
+
+    function renderTasks() {
+      const grid = $("taskGrid");
+      if (!state.tasks.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;text-align:center;color:var(--muted);">No tasks match your current filters.</div>`;
+        return;
+      }
+      grid.innerHTML = state.tasks.slice(0, 60).map((t) => {
+        const surgePay = t.payUsd * (1 + t.surgeBonusPct / 100);
+        return `
         <div class="task-card">
           <div>
             <div class="task-meta">
@@ -544,83 +827,89 @@
           </div>
         </div>
       `;
-    }).join("");
-  }
-
-  window.openTask = (id) => {
-    const task = state.tasks.find((t) => t.id === id);
-    if (!task) return;
-    state.activeTask = task;
-    state.elapsedSeconds = 0;
-    $("modalCategory").textContent = task.category;
-    $("modalTitle").textContent = task.title;
-    $("modalRubric").textContent = task.rubric;
-    const surgePay = task.payUsd * (1 + task.surgeBonusPct / 100);
-    $("modalPay").textContent = fmtMoney(surgePay);
-    $("modalResponse").value = "";
-    $("modalWords").textContent = "0";
-    $("modalTimer").textContent = "0s";
-    $("taskModal").classList.remove("hidden");
-    clearInterval(state.timerInterval);
-    state.timerInterval = setInterval(() => {
-      state.elapsedSeconds++;
-      $("modalTimer").textContent = `${state.elapsedSeconds}s`;
-    }, 1000);
-  };
-
-  function closeModal() {
-    clearInterval(state.timerInterval);
-    $("taskModal").classList.add("hidden");
-    state.activeTask = null;
-  }
-
-  $("closeModalBtn").onclick = closeModal;
-  $("modalResponse").addEventListener("input", (e) => {
-    const words = e.target.value.trim().split(/\s+/).filter(Boolean).length;
-    $("modalWords").textContent = String(words);
-  });
-
-  $("submitTaskBtn").onclick = async () => {
-    if (!state.activeTask) return;
-    const responseText = $("modalResponse").value.trim();
-    if (!responseText) return showToast("Please enter a response before submitting.");
-    const wordCount = responseText.split(/\s+/).filter(Boolean).length;
-    try {
-      const res = await api(`/api/tasks/${state.activeTask.id}/submit`, {
-        method: "POST",
-        body: JSON.stringify({
-          responseText,
-          durationSeconds: Math.max(1, state.elapsedSeconds),
-          wordCount
-        })
-      });
-      state.user.pendingQaBalance = res.pendingQaBalance;
-      state.user.approvedBalance = res.approvedBalance;
-      state.user.xp = res.xp;
-      updateUserUI();
-      closeModal();
-      showToast("Task submitted! Payout added to Pending QA.");
-      loadTasks();
-    } catch (err) {
-      showToast(err.message);
+      }).join("");
     }
-  };
 
-  $("skipTaskBtn").onclick = async () => {
-    if (!state.activeTask) return;
-    await api(`/api/tasks/${state.activeTask.id}/skip`, { method: "POST", body: JSON.stringify({ reason: "Skipped from modal" }) }).catch(() => {});
-    closeModal();
-    showToast("Task skipped.");
-  };
+    window.openTask = (id) => {
+      const task = state.tasks.find((t) => t.id === id);
+      if (!task) return;
+      state.activeTask = task;
+      state.elapsedSeconds = 0;
+      $("modalCategory").textContent = task.category;
+      $("modalTitle").textContent = task.title;
+      $("modalRubric").textContent = task.rubric;
+      const surgePay = task.payUsd * (1 + task.surgeBonusPct / 100);
+      $("modalPay").textContent = fmtMoney(surgePay);
+      $("modalResponse").value = "";
+      $("modalWords").textContent = "0";
+      $("modalTimer").textContent = "0s";
+      $("taskModal").classList.remove("hidden");
+      clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds++;
+        $("modalTimer").textContent = `${state.elapsedSeconds}s`;
+      }, 1000);
+    };
 
-  async function loadWallet() {
-    const data = await api("/api/wallet");
-    if (data.rates) state.rates = data.rates;
-    state.user.approvedBalance = data.balances.approvedBalance;
-    state.user.pendingQaBalance = data.balances.pendingQaBalance;
-    updateUserUI();
-    $("ledgerBody").innerHTML = data.transactions.length
-      ? data.transactions.map((tx) => `
+    function closeModal() {
+      clearInterval(state.timerInterval);
+      $("taskModal").classList.add("hidden");
+      state.activeTask = null;
+    }
+
+    $("closeModalBtn").onclick = closeModal;
+    $("modalResponse").addEventListener("input", (e) => {
+      const words = e.target.value.trim().split(/\s+/).filter(Boolean).length;
+      $("modalWords").textContent = String(words);
+    });
+
+    $("submitTaskBtn").onclick = async () => {
+      if (!state.activeTask) return;
+      const responseText = $("modalResponse").value.trim();
+      if (!responseText) return showToast("Please enter a response before submitting.");
+      const wordCount = responseText.split(/\s+/).filter(Boolean).length;
+      try {
+        const res = await api(`/api/tasks/${state.activeTask.id}/submit`, {
+          method: "POST",
+          body: JSON.stringify({
+            responseText,
+            durationSeconds: Math.max(1, state.elapsedSeconds),
+            wordCount
+          })
+        });
+        state.user.pendingQaBalance = res.pendingQaBalance;
+        state.user.approvedBalance = res.approvedBalance;
+        state.user.xp = res.xp;
+        updateUserUI();
+        if (res.returned) {
+          const reasons = Array.isArray(res.feedback) ? res.feedback.join(" ") : "Below 80% threshold.";
+          alert(`Task returned (Grade: ${res.scorePct}% — below 80% required). No payout issued.\n\nFeedback: ${reasons}`);
+          return;
+        }
+        closeModal();
+        alert(`Task submitted! Grade: ${res.scorePct}% (Passed >= 80%).`);
+        showToast("Task submitted! Payout added to Pending QA.");
+        loadTasks();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    $("skipTaskBtn").onclick = async () => {
+      if (!state.activeTask) return;
+      await api(`/api/tasks/${state.activeTask.id}/skip`, { method: "POST", body: JSON.stringify({ reason: "Skipped from modal" }) }).catch(() => { });
+      closeModal();
+      showToast("Task skipped.");
+    };
+
+    async function loadWallet() {
+      const data = await api("/api/wallet");
+      if (data.rates) state.rates = data.rates;
+      state.user.approvedBalance = data.balances.approvedBalance;
+      state.user.pendingQaBalance = data.balances.pendingQaBalance;
+      updateUserUI();
+      $("ledgerBody").innerHTML = data.transactions.length
+        ? data.transactions.map((tx) => `
         <tr>
           <td><code>${tx.reference}</code></td>
           <td>${tx.type}</td>
@@ -632,46 +921,46 @@
           <td style="color:var(--muted);">${new Date(tx.createdAt).toLocaleString()}</td>
         </tr>
       `).join("")
-      : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No transactions yet.</td></tr>`;
-  }
-
-  $("fastTrackQaBtn").onclick = async () => {
-    try {
-      const res = await api("/api/wallet/approve-pending", { method: "POST" });
-      state.user.approvedBalance = res.balances.approvedBalance;
-      state.user.pendingQaBalance = res.balances.pendingQaBalance;
-      showToast("Pending QA balance approved!");
-      loadWallet();
-    } catch (err) {
-      showToast(err.message);
+        : `<tr><td colspan="6" style="text-align:center;color:var(--muted);">No transactions yet.</td></tr>`;
     }
-  };
 
-  $("withdrawForm").onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await api("/api/wallet/withdraw", {
-        method: "POST",
-        body: JSON.stringify({
-          amountUsd: Number($("wdAmount").value),
-          method: $("wdMethod").value,
-          destination: $("wdDest").value.trim(),
-          pin: $("wdPin").value.trim()
-        })
-      });
-      state.user.approvedBalance = res.balances.approvedBalance;
-      showToast(`Withdrawal ${res.transaction.reference} completed!`);
-      $("withdrawForm").reset();
-      loadWallet();
-    } catch (err) {
-      showToast(err.message);
-    }
-  };
+    $("fastTrackQaBtn").onclick = async () => {
+      try {
+        const res = await api("/api/wallet/approve-pending", { method: "POST" });
+        state.user.approvedBalance = res.balances.approvedBalance;
+        state.user.pendingQaBalance = res.balances.pendingQaBalance;
+        showToast("Pending QA balance approved!");
+        loadWallet();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-  async function loadBatches() {
-    const data = await api("/api/requester/batches");
-    $("batchesList").innerHTML = data.batches.length
-      ? data.batches.map((b) => `
+    $("withdrawForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api("/api/wallet/withdraw", {
+          method: "POST",
+          body: JSON.stringify({
+            amountUsd: Number($("wdAmount").value),
+            method: $("wdMethod").value,
+            destination: $("wdDest").value.trim(),
+            pin: $("wdPin").value.trim()
+          })
+        });
+        state.user.approvedBalance = res.balances.approvedBalance;
+        showToast(`Withdrawal ${res.transaction.reference} completed!`);
+        $("withdrawForm").reset();
+        loadWallet();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+
+    async function loadBatches() {
+      const data = await api("/api/requester/batches");
+      $("batchesList").innerHTML = data.batches.length
+        ? data.batches.map((b) => `
         <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);">
           <div>
             <strong>${b.title}</strong>
@@ -680,64 +969,64 @@
           <button class="btn-secondary" onclick="toggleBatch('${b.id}')">${b.isPaused ? "Resume" : "Pause"}</button>
         </div>
       `).join("")
-      : "No batches published yet.";
-  }
-
-  window.toggleBatch = async (id) => {
-    await api(`/api/requester/batches/${id}/toggle`, { method: "PATCH" });
-    loadBatches();
-  };
-
-  $("batchForm").onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const res = await api("/api/requester/batches", {
-        method: "POST",
-        body: JSON.stringify({
-          category: $("reqCategory").value,
-          title: $("reqTitle").value.trim(),
-          difficulty: $("reqDifficulty").value,
-          payUsd: Number($("reqPay").value),
-          estMinutes: Number($("reqMinutes").value),
-          totalSlots: Number($("reqSlots").value),
-          rubric: $("reqRubric").value.trim()
-        })
-      });
-      showToast(`Batch published! Platform fee: ${fmtMoney(res.platformFeeUsd)}`);
-      $("batchForm").reset();
-      loadBatches();
-    } catch (err) {
-      showToast(err.message);
+        : "No batches published yet.";
     }
-  };
 
-  // Tabs
-  document.querySelectorAll(".nav-tab").forEach((btn) => {
-    btn.onclick = () => {
-      document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      const tab = btn.dataset.tab;
-      ["feed", "wallet", "requester", "admin"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== tab));
-      if (tab === "wallet") loadWallet();
-      if (tab === "requester") loadBatches();
-      if (tab === "admin") loadAdmin();
+    window.toggleBatch = async (id) => {
+      await api(`/api/requester/batches/${id}/toggle`, { method: "PATCH" });
+      loadBatches();
     };
-  });
 
-  async function loadAdmin() {
-    try {
-      const [overview, subs, usersData] = await Promise.all([
-        api("/api/admin/overview"),
-        api("/api/admin/submissions"),
-        api("/api/admin/users")
-      ]);
-      $("admUsers").textContent = overview.stats.usersCount;
-      $("admTasks").textContent = overview.stats.tasksCount;
-      $("admPendingQa").textContent = overview.stats.pendingQaCount;
-      $("admDisputes").textContent = overview.stats.disputedCount;
+    $("batchForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const res = await api("/api/requester/batches", {
+          method: "POST",
+          body: JSON.stringify({
+            category: $("reqCategory").value,
+            title: $("reqTitle").value.trim(),
+            difficulty: $("reqDifficulty").value,
+            payUsd: Number($("reqPay").value),
+            estMinutes: Number($("reqMinutes").value),
+            totalSlots: Number($("reqSlots").value),
+            rubric: $("reqRubric").value.trim()
+          })
+        });
+        showToast(`Batch published! Platform fee: ${fmtMoney(res.platformFeeUsd)}`);
+        $("batchForm").reset();
+        loadBatches();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-      $("admSubmissionsList").innerHTML = subs.submissions.length
-        ? subs.submissions.map((s) => `
+    // Tabs
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.onclick = () => {
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const tab = btn.dataset.tab;
+        ["feed", "wallet", "requester", "admin"].forEach((t) => $(`tab-${t}`).classList.toggle("hidden", t !== tab));
+        if (tab === "wallet") loadWallet();
+        if (tab === "requester") loadBatches();
+        if (tab === "admin") loadAdmin();
+      };
+    });
+
+    async function loadAdmin() {
+      try {
+        const [overview, subs, usersData] = await Promise.all([
+          api("/api/admin/overview"),
+          api("/api/admin/submissions"),
+          api("/api/admin/users")
+        ]);
+        $("admUsers").textContent = overview.stats.usersCount;
+        $("admTasks").textContent = overview.stats.tasksCount;
+        $("admPendingQa").textContent = overview.stats.pendingQaCount;
+        $("admDisputes").textContent = overview.stats.disputedCount;
+
+        $("admSubmissionsList").innerHTML = subs.submissions.length
+          ? subs.submissions.map((s) => `
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border);">
             <div>
               <strong>${s.task.title}</strong>
@@ -750,9 +1039,9 @@
             </div>
           </div>
         `).join("")
-        : "No pending submissions.";
+          : "No pending submissions.";
 
-      $("admUsersBody").innerHTML = usersData.users.map((u) => `
+        $("admUsersBody").innerHTML = usersData.users.map((u) => `
         <tr>
           <td>${u.name}</td>
           <td>${u.email}</td>
@@ -768,119 +1057,120 @@
         </tr>
       `).join("");
 
-      $("admAuditLogs").innerHTML = overview.auditLogs.length
-        ? overview.auditLogs.map((l) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${l.action}</strong> — ${l.user?.email || ""} • ${l.details || ""} <span style="float:right;">${new Date(l.createdAt).toLocaleString()}</span></div>`).join("")
-        : "No audit logs yet.";
-    } catch (err) {
-      showToast(err.message);
+        $("admAuditLogs").innerHTML = overview.auditLogs.length
+          ? overview.auditLogs.map((l) => `<div style="padding:6px 0;border-bottom:1px solid var(--border);"><strong>${l.action}</strong> — ${l.user?.email || ""} • ${l.details || ""} <span style="float:right;">${new Date(l.createdAt).toLocaleString()}</span></div>`).join("")
+          : "No audit logs yet.";
+      } catch (err) {
+        showToast(err.message);
+      }
     }
-  }
 
-  window.reviewSub = async (id, decision) => {
-    try {
-      await api(`/api/admin/submissions/${id}/review`, { method: "POST", body: JSON.stringify({ decision }) });
-      showToast(`Submission ${decision.toLowerCase()}`);
-      loadAdmin();
-    } catch (err) {
-      showToast(err.message);
-    }
-  };
+    window.reviewSub = async (id, decision) => {
+      try {
+        await api(`/api/admin/submissions/${id}/review`, { method: "POST", body: JSON.stringify({ decision }) });
+        showToast(`Submission ${decision.toLowerCase()}`);
+        loadAdmin();
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-  window.changeUserRole = async (id, role) => {
-    try {
-      await api(`/api/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
-      showToast(`Role updated to ${role}`);
-    } catch (err) {
-      showToast(err.message);
-    }
-  };
+    window.changeUserRole = async (id, role) => {
+      try {
+        await api(`/api/admin/users/${id}/role`, { method: "PATCH", body: JSON.stringify({ role }) });
+        showToast(`Role updated to ${role}`);
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
 
-  // Auth
-  $("authToggleLink").onclick = (e) => {
-    e.preventDefault();
-    state.isRegister = !state.isRegister;
-    $("authTitle").textContent = state.isRegister ? "Create TaskGrid Account" : "Sign in to TaskGrid";
-    $("authSubmitBtn").textContent = state.isRegister ? "Create Account" : "Sign In";
-    $("authToggleText").textContent = state.isRegister ? "Already have an account?" : "Don't have an account?";
-    $("authToggleLink").textContent = state.isRegister ? "Sign in" : "Create one";
-    $("nameGroup").classList.toggle("hidden", !state.isRegister);
-    $("roleGroup").classList.toggle("hidden", !state.isRegister);
-  };
+    // Auth
+    $("authToggleLink").onclick = (e) => {
+      e.preventDefault();
+      state.isRegister = !state.isRegister;
+      $("authTitle").textContent = state.isRegister ? "Create TaskGrid Account" : "Sign in to TaskGrid";
+      $("authSubmitBtn").textContent = state.isRegister ? "Create Account" : "Sign In";
+      $("authToggleText").textContent = state.isRegister ? "Already have an account?" : "Don't have an account?";
+      $("authToggleLink").textContent = state.isRegister ? "Sign in" : "Create one";
+      $("nameGroup").classList.toggle("hidden", !state.isRegister);
+      $("roleGroup").classList.toggle("hidden", !state.isRegister);
+    };
 
-  $("authForm").onsubmit = async (e) => {
-    e.preventDefault();
-    try {
-      const endpoint = state.isRegister ? "/api/auth/register" : "/api/auth/login";
-      const payload = state.isRegister
-        ? {
+    $("authForm").onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        const endpoint = state.isRegister ? "/api/auth/register" : "/api/auth/login";
+        const payload = state.isRegister
+          ? {
             name: $("authName").value.trim(),
             email: $("authEmail").value.trim(),
             password: $("authPassword").value,
             role: $("authRole").value
           }
-        : {
+          : {
             email: $("authEmail").value.trim(),
             password: $("authPassword").value
           };
-      const data = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
-      state.token = data.accessToken;
-      state.user = data.user;
-      localStorage.setItem("tg_token", state.token);
-      enterApp();
-    } catch (err) {
-      showToast(err.message);
-    }
-  };
-
-  $("logoutBtn").onclick = async () => {
-    await api("/api/auth/logout", { method: "POST" }).catch(() => {});
-    localStorage.removeItem("tg_token");
-    state.token = null;
-    state.user = null;
-    $("appHeader").classList.add("hidden");
-    $("mainView").classList.add("hidden");
-    $("authView").classList.remove("hidden");
-  };
-
-  $("currencySelect").value = state.currency;
-  $("currencySelect").onchange = (e) => {
-    state.currency = e.target.value;
-    localStorage.setItem("tg_currency", state.currency);
-    updateUserUI();
-    renderTasks();
-  };
-
-  $("categoryFilter").onchange = loadTasks;
-  $("difficultyFilter").onchange = loadTasks;
-  $("searchInput").oninput = () => {
-    clearTimeout(window._searchTimer);
-    window._searchTimer = setTimeout(loadTasks, 250);
-  };
-  $("shuffleFeedBtn").onclick = () => {
-    state.seed = Math.random().toString(36).slice(2, 8);
-    loadTasks();
-  };
-
-  async function enterApp() {
-    $("authView").classList.add("hidden");
-    $("appHeader").classList.remove("hidden");
-    $("mainView").classList.remove("hidden");
-    updateUserUI();
-    await loadTasks();
-  }
-
-  (async function init() {
-    if (state.token) {
-      try {
-        const data = await api("/api/auth/me");
+        const data = await api(endpoint, { method: "POST", body: JSON.stringify(payload) });
+        state.token = data.accessToken;
         state.user = data.user;
-        await enterApp();
-      } catch {
-        localStorage.removeItem("tg_token");
-        state.token = null;
+        localStorage.setItem("tg_token", state.token);
+        enterApp();
+      } catch (err) {
+        showToast(err.message);
       }
+    };
+
+    $("logoutBtn").onclick = async () => {
+      await api("/api/auth/logout", { method: "POST" }).catch(() => { });
+      localStorage.removeItem("tg_token");
+      state.token = null;
+      state.user = null;
+      $("appHeader").classList.add("hidden");
+      $("mainView").classList.add("hidden");
+      $("authView").classList.remove("hidden");
+    };
+
+    $("currencySelect").value = state.currency;
+    $("currencySelect").onchange = (e) => {
+      state.currency = e.target.value;
+      localStorage.setItem("tg_currency", state.currency);
+      updateUserUI();
+      renderTasks();
+    };
+
+    $("categoryFilter").onchange = loadTasks;
+    $("difficultyFilter").onchange = loadTasks;
+    $("searchInput").oninput = () => {
+      clearTimeout(window._searchTimer);
+      window._searchTimer = setTimeout(loadTasks, 250);
+    };
+    $("shuffleFeedBtn").onclick = () => {
+      state.seed = Math.random().toString(36).slice(2, 8);
+      loadTasks();
+    };
+
+    async function enterApp() {
+      $("authView").classList.add("hidden");
+      $("appHeader").classList.remove("hidden");
+      $("mainView").classList.remove("hidden");
+      updateUserUI();
+      await loadTasks();
     }
-  })();
-</script>
+
+    (async function init() {
+      if (state.token) {
+        try {
+          const data = await api("/api/auth/me");
+          state.user = data.user;
+          await enterApp();
+        } catch {
+          localStorage.removeItem("tg_token");
+          state.token = null;
+        }
+      }
+    })();
+  </script>
 </body>
+
 </html>
