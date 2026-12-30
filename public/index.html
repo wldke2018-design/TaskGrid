@@ -567,8 +567,9 @@
             <span class="brand-badge">v3</span>
           </div>
         </div>
-        <div style="margin-top:8px;">
-          <span class="tag" id="sidebarRank" style="font-size:0.75rem;">Verified Specialist</span>
+        <div style="margin-top:8px;display:flex;align-items:center;justify-content:space-between;gap:6px;">
+          <span id="headerUser" style="font-size:0.84rem;font-weight:600;color:var(--text);"></span>
+          <span class="tag" id="sidebarRank" style="font-size:0.72rem;">Verified Specialist</span>
         </div>
         <nav class="sidebar-nav">
           <button class="nav-tab active" data-tab="feed">Task Feed</button>
@@ -591,32 +592,32 @@
           <strong id="sidebarAccuracy">97.5%</strong>
         </div>
         <div id="sidebarExpertStatus" style="font-size:0.74rem;color:var(--success);margin-top:2px;">EXPERT ≥ 85% unlocked</div>
+        <div style="display:flex;gap:6px;margin-top:10px;align-items:center;">
+          <select id="currencySelect" style="flex:1;padding:5px 8px;font-size:0.78rem;">
+            <option value="USD">USD ($)</option>
+            <option value="KES">KES (KSh)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="NGN">NGN (₦)</option>
+            <option value="ZAR">ZAR (R)</option>
+            <option value="INR">INR (₹)</option>
+          </select>
+          <button class="btn-secondary" id="logoutBtn" style="padding:5px 10px;font-size:0.78rem;">Logout</button>
+        </div>
       </div>
     </aside>
 
     <div class="app-main">
-      <header id="appHeader" class="hidden" style="gap:10px;">
-        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px;">
-          <button type="button" id="sidebarToggleBtn" class="btn-secondary mobile-menu-btn" style="padding:6px 10px;">☰</button>
-          <input type="text" id="topSearchInput" placeholder="Search tasks..." style="max-width:320px;width:100%;padding:6px 10px;font-size:0.85rem;" />
+      <header id="appHeader" class="hidden" style="gap:8px;flex-wrap:nowrap;">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:0;">
+          <button type="button" id="sidebarToggleBtn" class="btn-secondary mobile-menu-btn" style="padding:6px 10px;flex-shrink:0;">☰</button>
+          <input type="text" id="topSearchInput" placeholder="Search tasks..." style="max-width:320px;width:100%;padding:6px 10px;font-size:0.85rem;min-width:0;" />
         </div>
-        <div class="user-pill" style="flex-wrap:wrap;gap:8px;">
-          <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
-        <option value="USD">USD ($)</option>
-        <option value="KES">KES (KSh)</option>
-        <option value="EUR">EUR (€)</option>
-        <option value="GBP">GBP (£)</option>
-        <option value="NGN">NGN (₦)</option>
-        <option value="ZAR">ZAR (R)</option>
-        <option value="INR">INR (₹)</option>
-      </select>
-      <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.8rem;" title="Switch theme">🌙 Dark</button>
-      <span class="balance-chip" id="headerBalance">$0.00</span>
-      <span class="tag" id="headerPending" style="font-size:0.78rem;">QA: $0.00</span>
-      <span id="headerUser" style="color:var(--muted);"></span>
-      <button class="btn-secondary" id="logoutBtn" style="padding:6px 10px;font-size:0.8rem;">Logout</button>
-    </div>
-  </header>
+        <div class="user-pill" style="flex-wrap:nowrap;gap:6px;flex-shrink:0;">
+          <span class="balance-chip" id="headerBalance">$0.00</span>
+          <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.85rem;" title="Switch theme">🌙</button>
+        </div>
+      </header>
 
   <!-- AUTH VIEW -->
   <div id="authView" class="auth-wrap">
@@ -1383,7 +1384,7 @@
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem("tg_theme", next);
       const btn = $("themeToggleBtn");
-      if (btn) btn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+      if (btn) btn.textContent = next === "dark" ? "☀️" : "🌙";
     };
     applyTheme(localStorage.getItem("tg_theme") || "light");
     $("themeToggleBtn").onclick = () => {
