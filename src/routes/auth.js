@@ -11,7 +11,8 @@ const registerSchema = z.object({
   email: z.string().email(),
   password: z.string().min(8),
   role: z.enum(["WORKER", "REQUESTER"]).default("WORKER"),
-  focusTags: z.array(z.string()).optional()
+  focusTags: z.array(z.string()).optional(),
+  profile: z.record(z.any()).optional()
 });
 
 const loginSchema = z.object({
@@ -43,7 +44,8 @@ router.post("/register", async (req, res, next) => {
         passwordHash: await hashSecret(data.password),
         pinHash: null, // User sets their 4-digit PIN before withdrawing
         role: isAdminEmail ? "ADMIN" : data.role,
-        focusTags: data.focusTags || []
+        focusTags: data.focusTags || [],
+        profileJson: data.profile || undefined
       },
       select: {
         id: true, name: true, email: true, role: true, focusTags: true,

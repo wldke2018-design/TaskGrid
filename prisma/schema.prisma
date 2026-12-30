@@ -53,6 +53,7 @@ model User {
   dailyGoalUsd     Float    @default(25.0)
   approvedBalance  Float    @default(0.0)
   pendingQaBalance Float    @default(0.0)
+  profileJson      Json?
   createdAt        DateTime @default(now())
 
   submissions      Submission[]
