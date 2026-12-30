@@ -77,7 +77,9 @@ export async function getCurrencyRates() {
     return cachedRates;
   }
   try {
-    const res = await fetch("https://open.er-api.com/v6/latest/USD");
+    const res = await fetch("https://open.er-api.com/v6/latest/USD", {
+      signal: AbortSignal.timeout(5000)
+    });
     if (!res.ok) throw new Error("Rate fetch failed");
     const data = await res.json();
     if (data?.rates) {

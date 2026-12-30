@@ -9,6 +9,7 @@
     "db:migrate": "prisma migrate dev --name init",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
+    "db:backfill": "node prisma/backfillArtifacts.js",
     "postinstall": "prisma generate",
     "test": "node --test"
   },

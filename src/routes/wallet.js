@@ -24,10 +24,11 @@ router.get("/", requireAuth, async (req, res, next) => {
   }
 });
 
-// Fast-track QA approval (restricted to ADMIN or non-production testing)
+// Fast-track QA approval. ADMIN always; workers only when ALLOW_SELF_QA_APPROVE=true (dev/demo).
 router.post("/approve-pending", requireAuth, async (req, res, next) => {
   try {
-    if (process.env.NODE_ENV === "production" && req.user.role !== "ADMIN") {
+    const allowSelfApprove = process.env.ALLOW_SELF_QA_APPROVE === "true";
+    if (req.user.role !== "ADMIN" && !allowSelfApprove) {
       return res.status(403).json({ error: "Self-approval is disabled. Admin QA review is required." });
     }
     const out = await prisma.$transaction(async (tx) => {
@@ -139,7 +140,7 @@ router.post("/withdraw", requireAuth, async (req, res, next) => {
           netUsd,
           method: "GLOBAL_LINKBANK",
           destination,
-          reference: `GLB-${Date.now().toString().slice(-8)}`,
+          reference: `GLB-${crypto.randomBytes(4).toString("hex").toUpperCase()}`,
           note: body.note ? `Global LinkBank (${normalizedCode}): ${body.note}` : `Global LinkBank transfer to ${normalizedCode}`
         }
       });
@@ -162,6 +163,7 @@ router.post("/withdraw", requireAuth, async (req, res, next) => {
       try {
         const lbRes = await fetch(`${lbUrl}/api/integrations/taskgrid/payout`, {
           method: "POST",
+          signal: AbortSignal.timeout(15000),
           headers: {
             "Content-Type": "application/json",
             "Authorization": `Bearer ${lbKey}`,
@@ -220,7 +222,8 @@ router.post("/linkbank-webhook", async (req, res, next) => {
       return res.status(503).json({ error: "LINKBANK_WEBHOOK_SECRET not configured" });
     }
     const sig = String(req.headers["x-linkbank-signature"] || "");
-    const expected = crypto.createHmac("sha256", secret).update(JSON.stringify(req.body)).digest("hex");
+    const payloadBuf = req.rawBody || Buffer.from(JSON.stringify(req.body));
+    const expected = crypto.createHmac("sha256", secret).update(payloadBuf).digest("hex");
     if (!sig || sig.length !== expected.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) {
       return res.status(401).json({ error: "Invalid webhook signature" });
     }
@@ -233,9 +236,21 @@ router.post("/linkbank-webhook", async (req, res, next) => {
     const txn = await prisma.transaction.findUnique({ where: { reference } });
     if (!txn) return res.status(404).json({ error: "Transaction not found" });
 
-    await prisma.transaction.update({
-      where: { id: txn.id },
-      data: { status }
+    if (txn.status === status) {
+      return res.json({ ok: true, idempotent: true });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      await tx.transaction.update({
+        where: { id: txn.id },
+        data: { status }
+      });
+      if (status === "FAILED" && txn.type === "WITHDRAWAL" && txn.status !== "FAILED") {
+        await tx.user.update({
+          where: { id: txn.userId },
+          data: { approvedBalance: { increment: txn.amountUsd } }
+        });
+      }
     });
     res.json({ ok: true });
   } catch (err) {

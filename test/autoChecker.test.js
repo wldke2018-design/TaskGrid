@@ -78,3 +78,113 @@ test("penalizes copy-paste duplicate across recent submissions", () => {
   assert.ok(result.scorePct < 80);
   assert.ok(result.feedback.some((f) => f.includes("similar")));
 });
+
+test("fails artifact task when no evidence quote is provided", () => {
+  const result = gradeSubmission(sampleTask, {
+    verdict: "CONDITIONAL",
+    rationale: "A solid rationale that is long enough to meet the minimum word count for this easy task.",
+    durationSeconds: 45,
+    wordCount: 16
+  });
+  assert.equal(result.passed, false);
+  assert.ok(result.scorePct < PASS_THRESHOLD_PCT);
+  assert.ok(result.feedback.some((f) => f.includes("evidence")));
+});
+
+test("passes artifact task with valid evidence and matching canary verdict", () => {
+  const result = gradeSubmission(sampleTask, {
+    verdict: "CONDITIONAL",
+    evidenceQuote: "filtering the right table in WHERE may behave like an INNER JOIN",
+    rationale: "The model response correctly describes LEFT JOIN semantics. Filtering the right table in the WHERE clause can nullify the outer-join behavior, so a conditional approval is warranted.",
+    durationSeconds: 60,
+    wordCount: 38
+  });
+  assert.equal(result.passed, true);
+  assert.ok(result.scorePct >= PASS_THRESHOLD_PCT);
+});
+
+test("rejects plagiarized response even when other criteria look strong", () => {
+  const copied =
+    "The model response correctly describes LEFT JOIN semantics. Filtering the right table in the WHERE clause can nullify the outer-join behavior, so a conditional approval is warranted.";
+  const result = gradeSubmission(
+    { ...sampleTask, isGoldenCheck: false },
+    {
+      verdict: "CONDITIONAL",
+      evidenceQuote: "filtering the right table in WHERE may behave like an INNER JOIN",
+      rationale: copied,
+      durationSeconds: 60,
+      wordCount: 38
+    },
+    { recentTexts: [copied] }
+  );
+  assert.equal(result.passed, false);
+  assert.ok(result.scorePct <= 55);
+  assert.ok(result.feedback.some((f) => f.includes("similar")));
+});
+
+test("penalizes submissions far over the word target max", () => {
+  const writingTask = {
+    title: "Draft a SaaS hero headline",
+    category: "Writing, Copy & Prompting",
+    difficulty: "EASY",
+    estMinutes: 2,
+    isGoldenCheck: false,
+    wordTargetMin: 20,
+    wordTargetMax: 60,
+    artifactJson: { artifactId: "ART-0002", modelResponse: "Some source content to quote from here." },
+    expectedAnswerJson: { verdict: "APPROVE" }
+  };
+  const longText =
+    "This is filler text. ".repeat(40); // ~120 words, double the max
+  const result = gradeSubmission(writingTask, {
+    verdict: "APPROVE",
+    evidenceQuote: "Some source content to quote from here.",
+    rationale: longText,
+    durationSeconds: 60,
+    wordCount: longText.split(/\s+/).length
+  });
+  assert.ok(result.feedback.some((f) => f.includes("over target length")));
+  assert.ok(result.breakdown.lengthScore < 25);
+});
+
+test("penalizes suspiciously fast submissions", () => {
+  const result = gradeSubmission(sampleTask, {
+    verdict: "CONDITIONAL",
+    evidenceQuote: "filtering the right table in WHERE may behave like an INNER JOIN",
+    rationale: "The model response correctly describes LEFT JOIN semantics. Filtering the right table in the WHERE clause can nullify the outer-join behavior, so a conditional approval is warranted.",
+    durationSeconds: 2,
+    wordCount: 38
+  });
+  assert.ok(result.feedback.some((f) => f.includes("too quickly")));
+  assert.ok(result.breakdown.pacingScore < 15);
+});
+
+test("rejects empty response", () => {
+  const result = gradeSubmission(sampleTask, {
+    verdict: "CONDITIONAL",
+    durationSeconds: 30,
+    wordCount: 0
+  });
+  assert.equal(result.passed, false);
+  assert.ok(result.scorePct < PASS_THRESHOLD_PCT);
+  assert.ok(result.feedback.some((f) => f.includes("empty")));
+});
+
+test("returns a breakdown with all five scoring categories", () => {
+  const result = gradeSubmission(sampleTask, {
+    verdict: "CONDITIONAL",
+    evidenceQuote: "filtering the right table in WHERE may behave like an INNER JOIN",
+    rationale: "The model response correctly describes LEFT JOIN semantics. Filtering the right table in the WHERE clause can nullify the outer-join behavior, so a conditional approval is warranted.",
+    durationSeconds: 60,
+    wordCount: 38
+  });
+  assert.ok("lengthScore" in result.breakdown);
+  assert.ok("pacingScore" in result.breakdown);
+  assert.ok("qualityScore" in result.breakdown);
+  assert.ok("evidenceScore" in result.breakdown);
+  assert.ok("relevanceScore" in result.breakdown);
+  assert.equal(
+    result.breakdown.lengthScore + result.breakdown.pacingScore + result.breakdown.qualityScore + result.breakdown.evidenceScore + result.breakdown.relevanceScore,
+    result.scorePct
+  );
+});

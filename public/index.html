@@ -1283,6 +1283,7 @@
         </div>
         <div class="user-pill" style="flex-wrap:nowrap;gap:6px;flex-shrink:0;">
           <span class="balance-chip" id="headerBalance">$0.00</span>
+          <span class="balance-chip" id="headerPending" style="background:rgba(245,158,11,0.12);color:var(--warning);border-color:rgba(245,158,11,0.3);">QA: $0.00</span>
           <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.85rem;" title="Switch theme">🌙</button>
         </div>
       </header>
@@ -1921,7 +1922,6 @@
       $("walletApproved").textContent = fmtMoney(state.user.approvedBalance);
       $("walletPending").textContent = fmtMoney(state.user.pendingQaBalance);
       $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN");
-      $("adminNavTab").classList.toggle("hidden", state.user.role !== "ADMIN" && state.user.email?.toLowerCase() !== "wldke2020@gmail.com");
     }
 
     async function loadTasks() {
@@ -2251,17 +2251,8 @@
       }
     };
 
-    // Auth
-    $("authToggleLink").onclick = (e) => {
-      e.preventDefault();
-      state.isRegister = !state.isRegister;
-      $("authTitle").textContent = state.isRegister ? "Create TaskGrid Account" : "Sign in to TaskGrid";
-      $("authSubmitBtn").textContent = state.isRegister ? "Create Account" : "Sign In";
-      $("authToggleText").textContent = state.isRegister ? "Already have an account?" : "Don't have an account?";
-      $("authToggleLink").textContent = state.isRegister ? "Sign in" : "Create one";
-      $("nameGroup").classList.toggle("hidden", !state.isRegister);
-      $("roleGroup").classList.toggle("hidden", !state.isRegister);
-    };
+    // Auth — toggle between sign-in and registration via the shared gateway link
+    $("toggleAuthMode").onclick = () => openAuthMode(!state.isRegister);
 
     $("authForm").onsubmit = async (e) => {
       e.preventDefault();
@@ -2422,21 +2413,22 @@
     };
 
     window.openAuthMode = (registerMode, role = "WORKER") => {
-      isRegister = Boolean(registerMode);
+      state.isRegister = Boolean(registerMode);
+      const register = state.isRegister;
       $("landingHero")?.classList.add("hidden");
       $("authView")?.classList.remove("hidden");
-      if ($("authForm")) $("authForm").classList.toggle("hidden", isRegister);
-      if ($("onboardingWizard")) $("onboardingWizard").classList.toggle("hidden", !isRegister);
+      if ($("authForm")) $("authForm").classList.toggle("hidden", register);
+      if ($("onboardingWizard")) $("onboardingWizard").classList.toggle("hidden", !register);
       if ($("toggleAuthMode")) {
-        $("toggleAuthMode").textContent = isRegister ? "Already a member? Sign in" : "New to TaskGrid? Apply as an expert";
+        $("toggleAuthMode").textContent = register ? "Already a member? Sign in" : "New to TaskGrid? Apply as an expert";
       }
-      if (registerMode && $("authRole")) $("authRole").value = role;
-      if (registerMode) obNext(1);
+      if (register && $("authRole")) $("authRole").value = role;
+      if (register) obNext(1);
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     if ($("toggleAuthMode")) {
-      $("toggleAuthMode").onclick = () => openAuthMode(!isRegister);
+      $("toggleAuthMode").onclick = () => openAuthMode(!state.isRegister);
     }
 
     async function enterApp() {

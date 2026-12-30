@@ -20,8 +20,8 @@ router.get("/batches", requireAuth, async (req, res, next) => {
 router.get("/telemetry", requireAuth, async (req, res, next) => {
   try {
     const [totalTasks, totalSubmissions, batches] = await Promise.all([
-      prisma.task.count(),
-      prisma.submission.count(),
+      prisma.task.count({ where: { requesterId: req.user.id } }),
+      prisma.submission.count({ where: { task: { requesterId: req.user.id } } }),
       prisma.task.findMany({ where: { requesterId: req.user.id } })
     ]);
     const mySlotsTotal = batches.reduce((acc, b) => acc + b.totalSlots, 0);

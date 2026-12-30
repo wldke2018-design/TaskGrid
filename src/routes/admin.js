@@ -131,6 +131,9 @@ router.get("/users", async (_req, res, next) => {
 
 router.patch("/users/:id/role", async (req, res, next) => {
   try {
+    if (req.params.id === req.user.id) {
+      return res.status(400).json({ error: "Cannot change your own role" });
+    }
     const { role } = z.object({ role: z.enum(["WORKER", "REQUESTER", "ADMIN"]) }).parse(req.body);
     const user = await prisma.user.update({
       where: { id: req.params.id },

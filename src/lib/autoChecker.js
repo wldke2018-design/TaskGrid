@@ -121,10 +121,13 @@ export function gradeSubmission(task, submission, options = {}) {
   const hasArtifact = Boolean(task.artifactJson);
   const artifactBlob = artifactToSearchableText(task.artifactJson);
 
-  if (hasArtifact && evidenceQuote !== undefined) {
+  if (hasArtifact) {
     const cleanQuote = String(evidenceQuote || "").trim().toLowerCase().replace(/\s+/g, " ");
-    if (cleanQuote.length < 8) {
-      evidenceScore -= 15;
+    if (cleanQuote.length === 0) {
+      evidenceScore = 0;
+      feedback.push("This task has an artifact; an evidence quote from the artifact is required to pass.");
+    } else if (cleanQuote.length < 8) {
+      evidenceScore -= 12;
       feedback.push("Evidence quote is too short; quote a concrete span from the task artifact.");
     } else if (!artifactBlob.includes(cleanQuote)) {
       evidenceScore -= 15;

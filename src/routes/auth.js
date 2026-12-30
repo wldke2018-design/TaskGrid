@@ -35,8 +35,8 @@ router.post("/register", async (req, res, next) => {
     const exists = await prisma.user.findUnique({ where: { email: data.email } });
     if (exists) return res.status(409).json({ error: "Email already registered" });
 
-    const adminEmail = (process.env.ADMIN_EMAIL || "wldke2020@gmail.com").toLowerCase();
-    const isAdminEmail = data.email.toLowerCase() === adminEmail;
+    const adminEmail = (process.env.ADMIN_EMAIL || "").trim().toLowerCase();
+    const isAdminEmail = Boolean(adminEmail) && data.email.toLowerCase() === adminEmail;
     const user = await prisma.user.create({
       data: {
         name: data.name,

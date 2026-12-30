@@ -203,12 +203,14 @@ router.post("/:id/submit", requireAuth, async (req, res, next) => {
 // Skip or flag a task
 router.post("/:id/skip", requireAuth, async (req, res, next) => {
   try {
-    const { reason = "Skipped by worker" } = req.body || {};
+    const { reason } = z.object({
+      reason: z.string().trim().min(1).max(200).default("Skipped by worker")
+    }).parse(req.body || {});
     await prisma.auditLog.create({
       data: {
         userId: req.user.id,
         action: "TASK_SKIPPED",
-        details: `Task ${req.params.id}: ${String(reason).slice(0, 200)}`
+        details: `Task ${req.params.id}: ${reason}`
       }
     });
     res.json({ ok: true });
