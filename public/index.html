@@ -1433,8 +1433,11 @@
   </div>
 
   <!-- AUTH VIEW (SPLIT-SCREEN GATEWAY) -->
-  <div id="authView" class="auth-split">
+  <div id="authView" class="auth-split hidden">
     <div class="auth-split-left">
+      <div style="margin-bottom:14px;">
+        <a href="#" onclick="closeAuthMode();return false;" style="font-size:0.82rem;color:var(--muted);">← Back to TaskGrid</a>
+      </div>
       <h1 id="authTitle" style="font-family:'Instrument Serif',Georgia,serif;font-size:2.1rem;font-weight:400;margin-bottom:4px;">Welcome to TaskGrid</h1>
       <p id="authSubtitle" style="color:var(--muted);font-size:0.9rem;margin-bottom:20px;">The AI for human intelligence — sign in or apply as an expert.</p>
     <form id="authForm">
@@ -2412,8 +2415,16 @@
       }
     };
 
+    window.closeAuthMode = () => {
+      $("authView")?.classList.add("hidden");
+      $("landingHero")?.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     window.openAuthMode = (registerMode, role = "WORKER") => {
       isRegister = Boolean(registerMode);
+      $("landingHero")?.classList.add("hidden");
+      $("authView")?.classList.remove("hidden");
       if ($("authForm")) $("authForm").classList.toggle("hidden", isRegister);
       if ($("onboardingWizard")) $("onboardingWizard").classList.toggle("hidden", !isRegister);
       if ($("toggleAuthMode")) {
@@ -2421,7 +2432,7 @@
       }
       if (registerMode && $("authRole")) $("authRole").value = role;
       if (registerMode) obNext(1);
-      $("authView")?.scrollIntoView({ behavior: "smooth" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
     if ($("toggleAuthMode")) {
