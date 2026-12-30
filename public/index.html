@@ -467,24 +467,141 @@
       font-size: 0.9rem;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
     }
+
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 250px;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 18px 14px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      z-index: 60;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 18px;
+    }
+
+    .sidebar-nav .nav-tab {
+      text-align: left;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    .sidebar-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.8rem;
+    }
+
+    .progress-track {
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--success);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .app-main {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        left: -270px;
+        transition: left 0.2s ease;
+      }
+
+      .sidebar.open {
+        left: 0;
+        box-shadow: 10px 0 30px rgba(0, 0, 0, 0.25);
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+    }
   </style>
 </head>
 
 <body>
 
-  <header id="appHeader" class="hidden">
-    <div class="brand">
-      <span>TaskGrid</span>
-      <span class="brand-badge">v3 LIVE</span>
-    </div>
-    <nav class="nav-tabs">
-      <button class="nav-tab active" data-tab="feed">Task Feed</button>
-      <button class="nav-tab" data-tab="wallet">Wallet & Payouts</button>
-      <button class="nav-tab" data-tab="requester">Requester Studio</button>
-      <button class="nav-tab hidden" id="adminNavTab" data-tab="admin">Admin</button>
-    </nav>
-    <div class="user-pill">
-      <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
+  <div class="app-shell">
+    <aside id="appSidebar" class="sidebar hidden">
+      <div>
+        <div class="brand" style="justify-content:space-between;width:100%;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span>TaskGrid</span>
+            <span class="brand-badge">v3</span>
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <span class="tag" id="sidebarRank" style="font-size:0.75rem;">Verified Specialist</span>
+        </div>
+        <nav class="sidebar-nav">
+          <button class="nav-tab active" data-tab="feed">Task Feed</button>
+          <button class="nav-tab" data-tab="wallet">Wallet (Global LinkBank)</button>
+          <button class="nav-tab" data-tab="requester">Requester Studio</button>
+          <button class="nav-tab hidden" id="adminNavTab" data-tab="admin">Admin QA</button>
+        </nav>
+      </div>
+
+      <div class="sidebar-card">
+        <div style="display:flex;justify-content:space-between;font-weight:600;">
+          <span>Daily Goal</span>
+          <span id="sidebarGoalText">$0.00 / $25.00</span>
+        </div>
+        <div class="progress-track">
+          <div id="sidebarGoalBar" class="progress-fill" style="width:0%;"></div>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:10px;align-items:center;">
+          <span style="color:var(--muted);">Accuracy</span>
+          <strong id="sidebarAccuracy">97.5%</strong>
+        </div>
+        <div id="sidebarExpertStatus" style="font-size:0.74rem;color:var(--success);margin-top:2px;">EXPERT ≥ 85% unlocked</div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header id="appHeader" class="hidden" style="gap:10px;">
+        <div style="display:flex;align-items:center;gap:8px;flex:1;min-width:180px;">
+          <button type="button" id="sidebarToggleBtn" class="btn-secondary mobile-menu-btn" style="padding:6px 10px;">☰</button>
+          <input type="text" id="topSearchInput" placeholder="Search tasks..." style="max-width:320px;width:100%;padding:6px 10px;font-size:0.85rem;" />
+        </div>
+        <div class="user-pill" style="flex-wrap:wrap;gap:8px;">
+          <select id="currencySelect" style="width:auto;padding:5px 8px;font-size:0.82rem;">
         <option value="USD">USD ($)</option>
         <option value="KES">KES (KSh)</option>
         <option value="EUR">EUR (€)</option>
@@ -495,6 +612,7 @@
       </select>
       <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.8rem;" title="Switch theme">🌙 Dark</button>
       <span class="balance-chip" id="headerBalance">$0.00</span>
+      <span class="tag" id="headerPending" style="font-size:0.78rem;">QA: $0.00</span>
       <span id="headerUser" style="color:var(--muted);"></span>
       <button class="btn-secondary" id="logoutBtn" style="padding:6px 10px;font-size:0.8rem;">Logout</button>
     </div>
@@ -760,6 +878,9 @@
     </section>
   </main>
 
+    </div>
+  </div>
+
   <!-- TASK WORKSPACE MODAL -->
   <div id="taskModal" class="modal-backdrop hidden">
     <div class="modal">
@@ -869,6 +990,20 @@
       if (!state.user) return;
       $("headerUser").textContent = state.user.name;
       $("headerBalance").textContent = fmtMoney(state.user.approvedBalance);
+      if ($("headerPending")) $("headerPending").textContent = `QA: ${fmtMoney(state.user.pendingQaBalance)}`;
+      if ($("sidebarRank")) $("sidebarRank").textContent = state.user.rankTier || "Verified Specialist";
+      const goalUsd = Number(state.user.dailyGoalUsd || 25);
+      const earnedToday = Number(state.user.approvedBalance || 0) + Number(state.user.pendingQaBalance || 0);
+      const pct = Math.min(100, Math.round((earnedToday / Math.max(1, goalUsd)) * 100));
+      if ($("sidebarGoalText")) $("sidebarGoalText").textContent = `${fmtMoney(earnedToday)} / ${fmtMoney(goalUsd)}`;
+      if ($("sidebarGoalBar")) $("sidebarGoalBar").style.width = `${pct}%`;
+      const acc = Number(state.user.accuracyPct ?? 97.5);
+      if ($("sidebarAccuracy")) $("sidebarAccuracy").textContent = `${acc.toFixed(1)}%`;
+      if ($("sidebarExpertStatus")) {
+        const unlocked = acc >= 85;
+        $("sidebarExpertStatus").textContent = unlocked ? "EXPERT ≥ 85% unlocked" : "EXPERT locked (< 85%)";
+        $("sidebarExpertStatus").style.color = unlocked ? "var(--success)" : "var(--danger)";
+      }
       $("statApproved").textContent = fmtMoney(state.user.approvedBalance);
       $("statPending").textContent = fmtMoney(state.user.pendingQaBalance);
       $("statRank").textContent = state.user.rankTier;
@@ -1255,12 +1390,23 @@
       applyTheme(current === "dark" ? "light" : "dark");
     };
 
+    if ($("sidebarToggleBtn")) {
+      $("sidebarToggleBtn").onclick = () => $("appSidebar")?.classList.toggle("open");
+    }
+    if ($("topSearchInput")) {
+      $("topSearchInput").oninput = () => {
+        if ($("searchInput")) $("searchInput").value = $("topSearchInput").value;
+        loadTasks();
+      };
+    }
+
     $("logoutBtn").onclick = async () => {
       await api("/api/auth/logout", { method: "POST" }).catch(() => { });
       localStorage.removeItem("tg_token");
       state.token = null;
       state.user = null;
       $("appHeader").classList.add("hidden");
+      if ($("appSidebar")) $("appSidebar").classList.add("hidden");
       $("mainView").classList.add("hidden");
       $("authView").classList.remove("hidden");
     };
@@ -1287,6 +1433,7 @@
     async function enterApp() {
       $("authView").classList.add("hidden");
       $("appHeader").classList.remove("hidden");
+      if ($("appSidebar")) $("appSidebar").classList.remove("hidden");
       $("mainView").classList.remove("hidden");
       updateUserUI();
       await loadTasks();
