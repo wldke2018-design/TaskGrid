@@ -380,11 +380,45 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      max-width: 680px;
+      max-width: 980px;
       width: 100%;
       padding: 24px;
-      max-height: 90vh;
+      max-height: 92vh;
       overflow-y: auto;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .split-modal {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 820px) {
+      .split-modal {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .grade-banner {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .grade-banner.fail {
+      background: rgba(220, 38, 38, 0.08);
+      border-color: var(--danger);
+      color: var(--danger);
+    }
+
+    .grade-banner.pass {
+      background: rgba(5, 150, 105, 0.08);
+      border-color: var(--success);
+      color: var(--success);
     }
 
     .modal-header {
@@ -736,36 +770,46 @@
         </div>
         <button class="btn-secondary" id="closeModalBtn">✕</button>
       </div>
-      <p id="modalRubric"
-        style="color:var(--muted);font-size:0.9rem;margin-bottom:10px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
-      </p>
-      <pre id="modalArtifact" class="hidden"
-        style="font-size:0.8rem;white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);margin-bottom:12px;max-height:180px;overflow:auto;color:var(--text);"></pre>
-      <div id="modalStructuredQA" style="display:grid;grid-template-columns:160px 1fr;gap:10px;margin-bottom:10px;">
-        <div class="form-group" style="margin:0;">
-          <label style="font-size:0.78rem;">Verdict</label>
-          <select id="modalVerdict" style="width:100%;">
-            <option value="">Select verdict...</option>
-            <option value="APPROVE">APPROVE</option>
-            <option value="CONDITIONAL">CONDITIONAL</option>
-            <option value="REJECT">REJECT</option>
-          </select>
+      <div class="split-modal">
+        <div>
+          <p id="modalRubric"
+            style="color:var(--muted);font-size:0.88rem;margin-bottom:10px;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);">
+          </p>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:0.78rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">Task Artifact</span>
+          </div>
+          <pre id="modalArtifact" class="hidden"
+            style="font-size:0.8rem;white-space:pre-wrap;word-break:break-word;background:var(--bg);padding:12px;border-radius:8px;border:1px solid var(--border);max-height:300px;overflow:auto;color:var(--text);"></pre>
         </div>
-        <div class="form-group" style="margin:0;">
-          <label style="font-size:0.78rem;">Evidence Quote (exact span from artifact)</label>
-          <input type="text" id="modalEvidence" placeholder="Paste the exact supporting quote from above..." style="width:100%;" />
+        <div>
+          <div id="modalGradeBanner" class="grade-banner hidden"></div>
+          <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:10px;background:var(--surface-2);padding:8px 12px;border-radius:8px;">
+            <span>Timer: <strong id="modalTimer">0s</strong></span>
+            <span>Words: <strong id="modalWords">0</strong></span>
+            <span>Payout: <strong id="modalPay" style="color:var(--success);"></strong></span>
+          </div>
+          <div id="modalStructuredQA" style="display:grid;grid-template-columns:150px 1fr;gap:10px;margin-bottom:10px;">
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem;">Verdict</label>
+              <select id="modalVerdict" style="width:100%;">
+                <option value="">Select verdict...</option>
+                <option value="APPROVE">APPROVE</option>
+                <option value="CONDITIONAL">CONDITIONAL</option>
+                <option value="REJECT">REJECT</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0;">
+              <label style="font-size:0.78rem;">Evidence Quote (exact span from artifact)</label>
+              <input type="text" id="modalEvidence" placeholder="Paste the exact supporting quote..." style="width:100%;" />
+            </div>
+          </div>
+          <textarea id="modalResponse" rows="7"
+            placeholder="Write a concise 2-3 sentence rationale tied to the evidence quote..."></textarea>
+          <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
+            <button class="btn-secondary" id="skipTaskBtn">Skip Task</button>
+            <button class="btn-primary" id="submitTaskBtn">Submit &amp; Earn</button>
+          </div>
         </div>
-      </div>
-      <div style="display:flex;justify-content:space-between;font-size:0.85rem;color:var(--muted);margin-bottom:8px;">
-        <span>Timer: <strong id="modalTimer">0s</strong></span>
-        <span>Words: <strong id="modalWords">0</strong></span>
-        <span>Payout: <strong id="modalPay" style="color:var(--success);"></strong></span>
-      </div>
-      <textarea id="modalResponse" rows="6"
-        placeholder="Enter your high-quality annotation, evaluation, or response here..."></textarea>
-      <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:14px;">
-        <button class="btn-secondary" id="skipTaskBtn">Skip Task</button>
-        <button class="btn-primary" id="submitTaskBtn">Submit & Earn</button>
       </div>
     </div>
   </div>
@@ -898,6 +942,10 @@
       }
       if ($("modalVerdict")) $("modalVerdict").value = "";
       if ($("modalEvidence")) $("modalEvidence").value = "";
+      if ($("modalGradeBanner")) {
+        $("modalGradeBanner").className = "grade-banner hidden";
+        $("modalGradeBanner").textContent = "";
+      }
       const surgePay = task.payUsd * (1 + task.surgeBonusPct / 100);
       $("modalPay").textContent = fmtMoney(surgePay);
       $("modalResponse").value = "";
@@ -948,7 +996,12 @@
         updateUserUI();
         if (res.returned) {
           const reasons = Array.isArray(res.feedback) ? res.feedback.join(" ") : "Below 80% threshold.";
-          showToast(`Returned (${res.scorePct}% < 80%): No payout. ${reasons}`, true);
+          const banner = $("modalGradeBanner");
+          if (banner) {
+            banner.className = "grade-banner fail";
+            banner.innerHTML = `<strong>Returned (${res.scorePct}% &lt; 80% required)</strong> — No payout issued. ${reasons}`;
+          }
+          showToast(`Returned (${res.scorePct}% < 80%): No payout.`, true);
           return;
         }
         closeModal();
