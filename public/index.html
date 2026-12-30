@@ -708,15 +708,158 @@
 
     .strip-card {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       justify-content: space-between;
+      min-height: 185px;
       padding: 26px 36px;
-      font-size: 0.98rem;
+      font-size: 0.95rem;
       font-weight: 500;
       cursor: pointer;
       border: none;
       text-align: left;
       transition: filter 0.15s;
+    }
+
+    .strip-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .strip-card-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 2rem;
+      font-weight: 400;
+      line-height: 1.08;
+      margin-top: 28px;
+    }
+
+    .landing-section {
+      padding: 76px 44px;
+      background: #f5f3ee;
+      color: #0b1c17;
+    }
+
+    .landing-section.mint {
+      background: #9ff0dc;
+    }
+
+    .landing-section.forest {
+      background: #053328;
+      color: #ffffff;
+    }
+
+    .landing-eyebrow {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #5a635e;
+      margin-bottom: 18px;
+    }
+
+    .landing-section.forest .landing-eyebrow {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .landing-h2 {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.1rem, 4.2vw, 3.4rem);
+      font-weight: 400;
+      line-height: 1.06;
+      letter-spacing: -0.02em;
+      max-width: 680px;
+      margin-bottom: 40px;
+    }
+
+    .steps-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 28px;
+      border-top: 1px solid rgba(11, 28, 23, 0.16);
+      padding-top: 22px;
+    }
+
+    .step-title {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.55rem;
+      margin: 6px 0 8px;
+    }
+
+    .network-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .stat-row {
+      border-top: 1px solid rgba(11, 28, 23, 0.14);
+      padding: 20px 0;
+    }
+
+    .stat-big {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 3.4rem;
+      line-height: 1;
+    }
+
+    .reviews-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px;
+      margin-top: 24px;
+    }
+
+    .review-card {
+      background: #ffffff;
+      color: #0b1c17;
+      border-radius: 8px;
+      padding: 18px;
+      font-size: 0.9rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .landing-footer {
+      background: #11110f;
+      color: #e6e4dd;
+      padding: 56px 44px;
+      display: grid;
+      grid-template-columns: 1.4fr repeat(4, 1fr);
+      gap: 28px;
+      font-size: 0.85rem;
+    }
+
+    .landing-footer h4 {
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      color: #8b8b82;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+    }
+
+    .landing-footer a {
+      display: block;
+      color: #e6e4dd;
+      margin-bottom: 7px;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 820px) {
+      .landing-section {
+        padding: 48px 20px;
+      }
+
+      .steps-3,
+      .network-grid,
+      .landing-footer {
+        grid-template-columns: 1fr;
+      }
     }
 
     .strip-card:hover {
@@ -874,19 +1017,93 @@
 
       <div class="landing-strip">
         <button type="button" class="strip-card strip-lime" onclick="openAuthMode(true, 'WORKER')">
-          <span>For experts</span>
-          <span>→</span>
+          <div class="strip-card-top"><span>For experts</span><span>→</span></div>
+          <div class="strip-card-title">One profile,<br />infinite opportunities</div>
         </button>
         <button type="button" class="strip-card strip-mint" onclick="openAuthMode(true, 'REQUESTER')">
-          <span>For clients</span>
-          <span>→</span>
+          <div class="strip-card-top"><span>For clients</span><span>→</span></div>
+          <div class="strip-card-title">Human expertise,<br />on-demand</div>
         </button>
         <button type="button" class="strip-card strip-forest" onclick="openAuthMode(false)">
-          <span>Already a member?</span>
-          <span>→</span>
+          <div class="strip-card-top"><span>Already a member?</span><span>→</span></div>
+          <div class="strip-card-title">Log in</div>
         </button>
       </div>
     </section>
+
+    <section class="landing-section">
+      <div class="landing-eyebrow"><span>WHAT WE DO</span><span>02</span></div>
+      <h2 class="landing-h2">We use AI to match experts with paid opportunities.</h2>
+      <div class="steps-3">
+        <div>
+          <div style="font-size:0.75rem;color:#5a635e;">01</div>
+          <div class="step-title">Apply to TaskGrid</div>
+          <p style="font-size:0.9rem;color:#3f4743;">Create your profile, select your focus categories, and unlock verified micro-work.</p>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;color:#5a635e;">02</div>
+          <div class="step-title">Get matched</div>
+          <p style="font-size:0.9rem;color:#3f4743;">Access 1,050+ structured RLHF, vision, audio, and code audit tasks tailored to your tier.</p>
+        </div>
+        <div>
+          <div style="font-size:0.75rem;color:#5a635e;">03</div>
+          <div class="step-title">Get paid.</div>
+          <p style="font-size:0.9rem;color:#3f4743;">Pass the 80% automated QA check and withdraw instantly with 0% fee via Global LinkBank.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section" style="padding-top:20px;">
+      <div class="landing-eyebrow"><span>THE NETWORK</span><span>03</span></div>
+      <h2 class="landing-h2">Join our global network of TaskGrid members</h2>
+      <div class="network-grid">
+        <div style="background:#ffffff;border-radius:14px;padding:28px;border:1px solid rgba(11,28,23,0.08);">
+          <div style="font-size:0.78rem;text-transform:uppercase;letter-spacing:0.06em;color:#5a635e;margin-bottom:10px;">Live Verification Contract</div>
+          <p style="font-family:'Instrument Serif',Georgia,serif;font-size:1.7rem;line-height:1.2;margin-bottom:14px;">Every task carries a concrete artifact, canary check, and 80% automated grading.</p>
+          <span class="tag" style="background:#e6f4ef;color:#053328;">Instant Global LinkBank Settlement</span>
+        </div>
+        <div>
+          <div class="stat-row"><div class="stat-big">1,050+</div><div style="font-size:0.85rem;color:#5a635e;">active structured tasks</div></div>
+          <div class="stat-row"><div class="stat-big">185+</div><div style="font-size:0.85rem;color:#5a635e;">countries supported</div></div>
+          <div class="stat-row"><div class="stat-big">0%</div><div style="font-size:0.85rem;color:#5a635e;">Global LinkBank withdrawal fee</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="landing-section mint">
+      <div class="landing-eyebrow"><span>WHAT EXPERTS SAY</span><span>04</span></div>
+      <h2 class="landing-h2" style="margin-bottom:12px;">Serving experts worldwide.</h2>
+      <div class="trust-row" style="color:#0b1c17;">
+        <span>Excellent</span>
+        <span class="trust-stars">
+          <span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span><span class="trust-star">★</span>
+        </span>
+        <span>on <strong>Global LinkBank</strong></span>
+      </div>
+      <div class="reviews-row">
+        <div class="review-card"><p>"The pay rates are very good, and the instructions and artifact rubrics are crystal clear."</p><strong style="font-size:0.78rem;">Patrick C.</strong></div>
+        <div class="review-card"><p>"Great platform to apply your skills and get well paid on time via Global LinkBank."</p><strong style="font-size:0.78rem;">Harsh V.</strong></div>
+        <div class="review-card"><p>"Payments are consistently instant and zero-fee to my Global LinkBank account."</p><strong style="font-size:0.78rem;">Cheryl K.</strong></div>
+        <div class="review-card"><p>"The structured QA flow is super professional, from onboarding to payout."</p><strong style="font-size:0.78rem;">Kirstin O.</strong></div>
+      </div>
+    </section>
+
+    <section class="landing-section forest">
+      <div class="landing-eyebrow"><span>OUR MISSION</span><span>07</span></div>
+      <h2 class="landing-h2" style="color:#ffffff;margin-bottom:16px;">Grow economic opportunity for all humanity.</h2>
+      <a href="#authView" onclick="openAuthMode(true, 'WORKER')" style="color:#ffffff;font-size:0.92rem;">Apply as an expert →</a>
+    </section>
+
+    <footer class="landing-footer">
+      <div>
+        <div class="landing-logo" style="margin-bottom:14px;"><span>TASKGRID</span></div>
+        <p style="font-family:'Instrument Serif',Georgia,serif;font-size:1.35rem;line-height:1.2;">A more human economy has TaskGrid.</p>
+      </div>
+      <div><h4>FOR EXPERTS</h4><a href="#authView" onclick="openAuthMode(true, 'WORKER')">Apply as an expert</a><a href="#authView" onclick="openAuthMode(false)">Log in</a></div>
+      <div><h4>BY USE CASE</h4><a href="#authView" onclick="openAuthMode(true, 'REQUESTER')">AI Training &amp; RLHF</a><a href="#authView" onclick="openAuthMode(true, 'REQUESTER')">Vision &amp; Audio QA</a></div>
+      <div><h4>BY CLIENT</h4><a href="#authView" onclick="openAuthMode(true, 'REQUESTER')">AI Labs</a><a href="#authView" onclick="openAuthMode(true, 'REQUESTER')">Enterprises</a></div>
+      <div><h4>PLATFORM</h4><a href="#authView" onclick="openAuthMode(false)">Global LinkBank</a><a href="#authView" onclick="openAuthMode(false)">Support</a></div>
+    </footer>
   </div>
 
   <!-- AUTH VIEW -->
