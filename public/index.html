@@ -4,7 +4,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TaskGrid v3 — AI Micro-Work & RLHF Platform</title>
+  <title>TaskGrid — Human Intelligence &amp; RLHF Economy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #f8fafc;
@@ -553,6 +556,209 @@
         display: inline-flex;
       }
     }
+
+    /* Begun-inspired Editorial Landing Hero */
+    .landing-announce {
+      background: #063b2d;
+      color: #e6f4ef;
+      text-align: center;
+      font-size: 0.82rem;
+      padding: 9px 16px;
+      letter-spacing: 0.01em;
+    }
+
+    .landing-announce a {
+      color: #ffffff;
+      text-decoration: underline;
+      margin-left: 6px;
+      font-weight: 500;
+    }
+
+    .landing-hero {
+      position: relative;
+      min-height: 78vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 65% 28%, rgba(28, 125, 160, 0.42), transparent 55%),
+        radial-gradient(circle at 20% 70%, rgba(8, 62, 54, 0.65), transparent 60%),
+        linear-gradient(165deg, #0b2c3d 0%, #093d54 42%, #072836 100%);
+      overflow: hidden;
+    }
+
+    .landing-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 44px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .landing-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-size: 1.05rem;
+      color: #ffffff;
+    }
+
+    .landing-links {
+      display: flex;
+      gap: 28px;
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .landing-links a {
+      color: inherit;
+      transition: opacity 0.15s;
+    }
+
+    .landing-links a:hover {
+      opacity: 0.72;
+    }
+
+    .landing-ctas {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost-pill {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 500;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-white-pill {
+      background: #ffffff;
+      color: #0b1c17;
+      border: none;
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+    }
+
+    .landing-body {
+      padding: 40px 44px 52px;
+      max-width: 920px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .trust-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.84rem;
+      margin-bottom: 18px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .trust-stars {
+      display: inline-flex;
+      gap: 2px;
+    }
+
+    .trust-star {
+      background: #00b67a;
+      color: #ffffff;
+      width: 18px;
+      height: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      border-radius: 2px;
+    }
+
+    .landing-h1 {
+      font-family: "Instrument Serif", Georgia, "Times New Roman", serif;
+      font-size: clamp(2.8rem, 6vw, 4.8rem);
+      font-weight: 400;
+      line-height: 1.03;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .landing-sub {
+      font-size: 1.08rem;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.88);
+      max-width: 560px;
+    }
+
+    .landing-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      width: 100%;
+    }
+
+    .strip-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 26px 36px;
+      font-size: 0.98rem;
+      font-weight: 500;
+      cursor: pointer;
+      border: none;
+      text-align: left;
+      transition: filter 0.15s;
+    }
+
+    .strip-card:hover {
+      filter: brightness(0.96);
+    }
+
+    .strip-lime {
+      background: #f3ff60;
+      color: #0b1c17;
+    }
+
+    .strip-mint {
+      background: #b8f2e6;
+      color: #0b1c17;
+    }
+
+    .strip-forest {
+      background: #053328;
+      color: #ffffff;
+    }
+
+    @media (max-width: 820px) {
+      .landing-nav {
+        padding: 16px 20px;
+      }
+
+      .landing-links {
+        display: none;
+      }
+
+      .landing-body {
+        padding: 24px 20px 36px;
+      }
+
+      .landing-strip {
+        grid-template-columns: 1fr;
+      }
+
+      .strip-card {
+        padding: 18px 20px;
+      }
+    }
   </style>
 </head>
 
@@ -618,6 +824,70 @@
           <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.85rem;" title="Switch theme">🌙</button>
         </div>
       </header>
+
+  <!-- BEGUN-INSPIRED LANDING HERO -->
+  <div id="landingHero">
+    <div class="landing-announce">
+      TaskGrid v3 is live. 1,050+ verified AI &amp; RLHF tasks with Global LinkBank instant payouts.
+      <a href="#authView" onclick="openAuthMode(false)">Explore the platform</a>
+    </div>
+    <section class="landing-hero">
+      <nav class="landing-nav">
+        <div class="landing-logo">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 4L20 12L4 20V4Z" fill="#ffffff" />
+            <path d="M4 12H14" stroke="#072836" stroke-width="2" />
+          </svg>
+          <span>TASKGRID</span>
+        </div>
+        <div class="landing-links">
+          <a href="#authView" onclick="openAuthMode(true, 'WORKER')">Experts</a>
+          <a href="#authView" onclick="openAuthMode(true, 'REQUESTER')">Clients</a>
+          <a href="#authView" onclick="openAuthMode(false)">Partners</a>
+          <a href="#authView" onclick="openAuthMode(false)">Company</a>
+          <a href="#authView" onclick="openAuthMode(false)">Get in touch</a>
+        </div>
+        <div class="landing-ctas">
+          <button type="button" class="btn-ghost-pill" onclick="openAuthMode(false)">Log in</button>
+          <button type="button" class="btn-white-pill" onclick="openAuthMode(true, 'WORKER')">Apply as an expert</button>
+        </div>
+      </nav>
+
+      <div class="landing-body">
+        <div class="trust-row">
+          <span>Excellent</span>
+          <span class="trust-stars">
+            <span class="trust-star">★</span>
+            <span class="trust-star">★</span>
+            <span class="trust-star">★</span>
+            <span class="trust-star">★</span>
+            <span class="trust-star">★</span>
+          </span>
+          <span>on <strong>Global LinkBank</strong></span>
+        </div>
+        <h1 class="landing-h1">A more human economy has TaskGrid.</h1>
+        <p class="landing-sub">
+          TaskGrid matches human expertise with AI teams that need it.<br />
+          Instant zero-fee payouts via Global LinkBank to experts worldwide.
+        </p>
+      </div>
+
+      <div class="landing-strip">
+        <button type="button" class="strip-card strip-lime" onclick="openAuthMode(true, 'WORKER')">
+          <span>For experts</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="strip-card strip-mint" onclick="openAuthMode(true, 'REQUESTER')">
+          <span>For clients</span>
+          <span>→</span>
+        </button>
+        <button type="button" class="strip-card strip-forest" onclick="openAuthMode(false)">
+          <span>Already a member?</span>
+          <span>→</span>
+        </button>
+      </div>
+    </section>
+  </div>
 
   <!-- AUTH VIEW -->
   <div id="authView" class="auth-wrap">
@@ -1410,6 +1680,7 @@
       $("appHeader").classList.add("hidden");
       if ($("appSidebar")) $("appSidebar").classList.add("hidden");
       $("mainView").classList.add("hidden");
+      if ($("landingHero")) $("landingHero").classList.remove("hidden");
       $("authView").classList.remove("hidden");
     };
 
@@ -1432,7 +1703,14 @@
       loadTasks();
     };
 
+    window.openAuthMode = (registerMode, role = "WORKER") => {
+      if (isRegister !== registerMode) $("toggleAuthMode").click();
+      if (registerMode && $("authRole")) $("authRole").value = role;
+      $("authView")?.scrollIntoView({ behavior: "smooth" });
+    };
+
     async function enterApp() {
+      if ($("landingHero")) $("landingHero").classList.add("hidden");
       $("authView").classList.add("hidden");
       $("appHeader").classList.remove("hidden");
       if ($("appSidebar")) $("appSidebar").classList.remove("hidden");
