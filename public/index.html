@@ -1,4 +1,3 @@
-make
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,6 +7,21 @@ make
   <title>TaskGrid v3 — AI Micro-Work & RLHF Platform</title>
   <style>
     :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-2: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --accent-hover: #1d4ed8;
+      --success: #059669;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --purple: #7c3aed;
+    }
+
+    [data-theme="dark"] {
       --bg: #0b0f17;
       --surface: #121826;
       --surface-2: #1a2234;
@@ -445,6 +459,7 @@ make
         <option value="ZAR">ZAR (R)</option>
         <option value="INR">INR (₹)</option>
       </select>
+      <button class="btn-secondary" id="themeToggleBtn" type="button" style="padding:6px 10px;font-size:0.8rem;" title="Switch theme">🌙 Dark</button>
       <span class="balance-chip" id="headerBalance">$0.00</span>
       <span id="headerUser" style="color:var(--muted);"></span>
       <button class="btn-secondary" id="logoutBtn" style="padding:6px 10px;font-size:0.8rem;">Logout</button>
@@ -1172,6 +1187,19 @@ make
       } catch (err) {
         showToast(err.message);
       }
+    };
+
+    const applyTheme = (theme) => {
+      const next = theme === "dark" ? "dark" : "light";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("tg_theme", next);
+      const btn = $("themeToggleBtn");
+      if (btn) btn.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    };
+    applyTheme(localStorage.getItem("tg_theme") || "light");
+    $("themeToggleBtn").onclick = () => {
+      const current = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(current === "dark" ? "light" : "dark");
     };
 
     $("logoutBtn").onclick = async () => {
